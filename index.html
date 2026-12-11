@@ -69,7 +69,7 @@
     rec.start();
   }
 
-  async function send() {
+    async function send() {
     const inp = document.getElementById("inp");
     const text = inp.value.trim();
     if (!text) return;
@@ -79,20 +79,26 @@
     localStorage.setItem("chat_save", JSON.stringify(history));
     inp.value = "";
 
-    // আগের কথা মনে রাখার জন্য শেষ ৫টি মেসেজ একসাথে পাঠানো
     const fullText = history.slice(-6).map(m => m.text).join("\n");
 
-    const res = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: fullText })
-    });
-    const data = await res.json();
-    const reply = data.reply || data.response || data.text || "উত্তর আসেনি";
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText })
+      });
+      const data = await res.json();
+      
+      const reply = data.reply || data.response || data.text || data.answer || data.output || 
+                    (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || 
+                    JSON.stringify(data);
 
-    showMsg(reply, "ai");
-    history.push({ text: reply, type: "ai" });
-    localStorage.setItem("chat_save", JSON.stringify(history));
+      showMsg(reply, "ai");
+      history.push({ text: reply, type: "ai" });
+      localStorage.setItem("chat_save", JSON.stringify(history));
+    } catch (err) {
+      showMsg("ত্রুটি: " + err.message, "ai");
+    }
   }
 </script>
 </body>
