@@ -94,9 +94,14 @@
                     JSON.stringify(data);
 
       showMsg(reply, "ai");
-            const bol = new SpeechSynthesisUtterance(reply);
-      bol.lang = "bn-BD";
-      window.speechSynthesis.speak(bol);
+                  const bol = new SpeechSynthesisUtterance(reply);
+        bol.lang = "bn-BD";
+        bol.pitch = 1.2;
+        bol.rate = 0.95;
+        const voices = window.speechSynthesis.getVoices();
+        const banglaVoice = voices.find(v => v.lang.includes("bn"));
+        if (banglaVoice) bol.voice = banglaVoice;
+        window.speechSynthesis.speak(bol);
       history.push({ text: reply, type: "ai" });
       localStorage.setItem("chat_save", JSON.stringify(history));
     } catch (err) {
