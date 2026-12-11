@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andee AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080d18;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  padding: 20px;
+  background: #111a2b;
+  text-align: center;
+  border-bottom: 1px solid #26344b;
+}
+
+header h1 {
+  margin: 0;
+  color: #62b5ff;
+}
+
+header p {
+  color: #aab8ce;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 15px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 35px 0;
+}
+
+.welcome h2 {
+  font-size: 25px;
+}
+
+.welcome p {
+  color: #aab8ce;
+}
+
+#chat {
+  min-height: 45vh;
+  padding-bottom: 20px;
+}
+
+.message {
+  padding: 13px 16px;
+  border-radius: 16px;
+  margin: 12px 0;
+  max-width: 88%;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: #174f9d;
+  margin-left: auto;
+}
+
+.bot {
+  background: #182438;
+  margin-right: auto;
+}
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: #080d18;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #34445f;
+  border-radius: 25px;
+  background: #172237;
+  color: white;
+  font-size: 16px;
+  outline: none;
+}
+
+button {
+  padding: 0 20px;
+  border: none;
+  border-radius: 25px;
+  background: #2684ee;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  color: #71819a;
+  font-size: 12px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✦ Andee AI</h1>
+  <p>Your Personal Bengali AI Assistant</p>
+</header>
+
+<main class="container">
+
+  <section class="welcome" id="welcome">
+    <h2>স্বাগতম Andee AI-তে 👋</h2>
+    <p>আমি তোমার বাংলা AI Assistant।</p>
+    <p>আমাকে কিছু জিজ্ঞাসা করো!</p>
+  </section>
+
+  <section id="chat" aria-live="polite"></section>
+
+  <div class="input-area">
+    <input
+      id="userInput"
+      type="text"
+      placeholder="এখানে মেসেজ লেখো..."
+      autocomplete="off"
+    >
+    <button onclick="sendMessage()">Send ➤</button>
+  </div>
+
+</main>
+
+<footer>
+  Andee AI © 2026 | Made with ❤️
+</footer>
+
+<script>
+const input = document.getElementById("userInput");
+const chat = document.getElementById("chat");
+
+function addMessage(text, sender) {
+  const message = document.createElement("div");
+  message.className = "message " + sender;
+  message.textContent = text;
+  chat.appendChild(message);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  document.getElementById("welcome").style.display = "none";
+
+  addMessage(text, "user");
+  input.value = "";
+
+  const loading = document.createElement("div");
+  loading.className = "message bot";
+  loading.textContent = "Andee AI উত্তর তৈরি করছে...";
+  chat.appendChild(loading);
+
+  try {
+    // A real AI backend must be connected here.
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: text })
+    });
+
+    if (!response.ok) {
+      throw new Error("AI backend not connected");
+    }
+
+    const data = await response.json();
+    loading.textContent =
+      data.reply || "দুঃখিত, উত্তর পাওয়া যায়নি।";
+
+  } catch (error) {
+    loading.textContent =
+      "আমি Andee AI! 😊 আমার চ্যাট ইন্টারফেস তৈরি হয়েছে। " +
+      "আসল AI উত্তর পাওয়ার জন্য এখনো AI backend সংযুক্ত করতে হবে।";
+  }
+}
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    sendMessage();
+  }
+});
+</script>
+
+</body>
+</html>
