@@ -94,6 +94,9 @@
                     JSON.stringify(data);
 
       showMsg(reply, "ai");
+            const bol = new SpeechSynthesisUtterance(reply);
+      bol.lang = "bn-BD";
+      window.speechSynthesis.speak(bol);
       history.push({ text: reply, type: "ai" });
       localStorage.setItem("chat_save", JSON.stringify(history));
     } catch (err) {
