@@ -4,48 +4,161 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Andee AI</title>
+
   <style>
-    body { background: #0b1120; color: white; font-family: sans-serif; display: flex; flex-direction: column; height: 100dvh; margin: 0; }
-    .top-bar { background: #111827; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
-    #chat { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
-    .msg { padding: 12px; border-radius: 12px; max-width: 80%; line-height: 1.4; }
-    .user { background: #2563eb; align-self: flex-end; }
-    .ai { background: #1e293b; align-self: flex-start; }
-    .bottom-bar { display: flex; padding: 10px; background: #111827; gap: 8px; }
-    input { flex: 1; padding: 12px; border-radius: 20px; border: none; background: #1e293b; color: white; font-size: 16px; }
-    button { padding: 12px 16px; border-radius: 20px; border: none; background: #0284c7; color: white; font-weight: bold; }
+    body {
+      background: #0b1120;
+      color: white;
+      font-family: sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      margin: 0;
+    }
+
+    .top-bar {
+      background: #111827;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 12px;
+      border-radius: 12px;
+      max-width: 80%;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #2563eb;
+      align-self: flex-end;
+    }
+
+    .ai {
+      background: #1e293b;
+      align-self: flex-start;
+    }
+
+    .bottom-bar {
+      display: flex;
+      padding: 10px;
+      background: #111827;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      border-radius: 20px;
+      border: none;
+      background: #1e293b;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: none;
+      background: #0284c7;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .voice-btn {
+      background: #16a34a;
+      font-size: 12px;
+    }
+
+    .stop-btn {
+      background: #475569;
+      font-size: 12px;
+    }
+
+    .speak-btn {
+      background: #334155;
+      padding: 6px 10px;
+      margin-top: 7px;
+      font-size: 12px;
+    }
   </style>
 </head>
+
 <body>
 
 <div class="top-bar">
   <b>✦ Andee AI</b>
-  <button onclick="clearChat()" style="background:#ef4444; padding:6px 10px; font-size:12px;">মুছুন</button>
+
+  <div style="display:flex;gap:5px;">
+    <button class="voice-btn" id="voiceToggle"
+      onclick="toggleVoice()">🔊 Voice ON</button>
+
+    <button onclick="clearChat()"
+      style="background:#ef4444;padding:6px 10px;font-size:12px;">
+      মুছুন
+    </button>
+  </div>
 </div>
 
 <div id="chat"></div>
 
 <div class="bottom-bar">
   <button onclick="voiceInput()">🎤</button>
-  <input type="text" id="inp" placeholder="লিখুন বা মাইকে বলুন...">
+
+  <input type="text" id="inp"
+    placeholder="লিখুন বা মাইকে বলুন...">
+
   <button onclick="send()">Send</button>
 </div>
 
 <script>
-        const WORKER_URL = ["https://", "andee-ai-backend", ".mxmamun777", ".workers.dev/chat"].join("");
-  
-  
-  
-  let history = JSON.parse(localStorage.getItem("chat_save")) || [];
+  const WORKER_URL =
+    "https://andee-ai-backend.mxmamun777.workers.dev/chat";
+
+  let history =
+    JSON.parse(localStorage.getItem("chat_save") || "[]");
+
   const chatBox = document.getElementById("chat");
 
-  // পেজ খুললে আগের চ্যাট দেখাবে
+  let voiceEnabled = true;
+
+  // আগের চ্যাট দেখাবে
   history.forEach(m => showMsg(m.text, m.type));
 
   function showMsg(text, type) {
     const div = document.createElement("div");
     div.className = "msg " + type;
-    div.innerText = text;
+
+    const content = document.createElement("div");
+    content.innerText = text;
+    div.appendChild(content);
+
+    // AI উত্তরের জন্য আবার শোনার বাটন
+    if (type === "ai") {
+      const btn = document.createElement("button");
+      btn.className = "speak-btn";
+      btn.innerText = "🔊 আবার শুনুন";
+
+      btn.onclick = () => speakText(text);
+
+      div.appendChild(btn);
+    }
+
     chatBox.appendChild(div);
     chatBox.scrollTop = chatBox.scrollHeight;
   }
@@ -54,60 +167,221 @@
     localStorage.removeItem("chat_save");
     history = [];
     chatBox.innerHTML = "";
+
+    window.speechSynthesis.cancel();
   }
 
-  // মাইকে কথা বলার ফাংশন
+  // Voice ON / OFF
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+
+    const btn = document.getElementById("voiceToggle");
+
+    btn.innerText = voiceEnabled
+      ? "🔊 Voice ON"
+      : "🔇 Voice OFF";
+
+    if (!voiceEnabled) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  // Female Voice নির্বাচন
+  function chooseVoice(lang) {
+    const voices = window.speechSynthesis.getVoices();
+
+    if (!voices.length) return null;
+
+    let languageVoices;
+
+    if (lang === "bn-BD") {
+      languageVoices = voices.filter(v =>
+        v.lang.toLowerCase().startsWith("bn")
+      );
+    } else {
+      languageVoices = voices.filter(v =>
+        v.lang.toLowerCase().startsWith("en")
+      );
+    }
+
+    const femaleNames =
+      /female|woman|zira|samantha|susan|aria|jenny|sara|google.*female|neural.*f/i;
+
+    return (
+      languageVoices.find(v => femaleNames.test(v.name)) ||
+      languageVoices[0] ||
+      null
+    );
+  }
+
+  // বাংলা অথবা ইংরেজি শনাক্ত
+  function detectLanguage(text) {
+    return /[\u0980-\u09FF]/.test(text)
+      ? "bn-BD"
+      : "en-US";
+  }
+
+  // AI-এর উত্তর মুখে বলা
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) {
+      alert("আপনার ফোনে Text-to-Speech সাপোর্ট নেই");
+      return;
+    }
+
+    if (!voiceEnabled) return;
+
+    window.speechSynthesis.cancel();
+
+    const cleanText = text
+      .replace(/[*#_`]/g, "")
+      .replace(/https?:\/\/\S+/g, "");
+
+    const lang = detectLanguage(cleanText);
+
+    const utterance =
+      new SpeechSynthesisUtterance(cleanText);
+
+    utterance.lang = lang;
+    utterance.rate = 0.95;
+    utterance.pitch = 1.15;
+    utterance.volume = 1;
+
+    const selectedVoice = chooseVoice(lang);
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Android-এ Voice লোড
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.getVoices();
+    };
+  }
+
+  // মাইকে কথা বলা
   function voiceInput() {
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech) return alert("আপনার ব্রাউজার ভয়েস সাপোর্ট করে না");
+    const Speech =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!Speech) {
+      alert("আপনার ব্রাউজার Voice Input সাপোর্ট করে না");
+      return;
+    }
+
     const rec = new Speech();
+
     rec.lang = "bn-BD";
+    rec.interimResults = false;
+
     rec.onresult = (e) => {
-      document.getElementById("inp").value = e.results[0][0].transcript;
+      document.getElementById("inp").value =
+        e.results[0][0].transcript;
+
       send();
     };
+
+    rec.onerror = () => {
+      alert("মাইক্রোফোনে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+    };
+
     rec.start();
   }
 
-    async function send() {
+  // AI-এর সঙ্গে কথা বলা
+  async function send() {
     const inp = document.getElementById("inp");
     const text = inp.value.trim();
+
     if (!text) return;
 
     showMsg(text, "user");
-    history.push({ text: text, type: "user" });
-    localStorage.setItem("chat_save", JSON.stringify(history));
+
+    history.push({
+      text: text,
+      type: "user"
+    });
+
+    localStorage.setItem(
+      "chat_save",
+      JSON.stringify(history)
+    );
+
     inp.value = "";
 
-    const fullText = history.slice(-6).map(m => m.text).join("\n");
+    const fullText = history
+      .slice(-6)
+      .map(m => m.text)
+      .join("\n");
 
     try {
       const res = await fetch(WORKER_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText })
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: fullText,
+          prompt: fullText,
+          text: fullText
+        })
       });
+
       const data = await res.json();
-      
-      const reply = data.reply || data.response || data.text || data.answer || data.output || 
-                    (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || 
-                    JSON.stringify(data);
+
+      if (!res.ok) {
+        throw new Error(
+          data.error || data.message ||
+          "Server Error " + res.status
+        );
+      }
+
+      const reply =
+        data.reply ||
+        data.response ||
+        data.text ||
+        data.answer ||
+        data.output ||
+        (data.candidates &&
+          data.candidates[0]?.content?.parts[0]?.text) ||
+        "দুঃখিত, আমি উত্তর খুঁজে পাইনি।";
 
       showMsg(reply, "ai");
-                  const bol = new SpeechSynthesisUtterance(reply);
-        bol.lang = "bn-BD";
-        bol.pitch = 1.2;
-        bol.rate = 1.4;
-        const voices = window.speechSynthesis.getVoices();
-        const banglaVoice = voices.find(v => v.lang.includes("bn"));
-        if (banglaVoice) bol.voice = banglaVoice;
-        window.speechSynthesis.speak(bol);
-      history.push({ text: reply, type: "ai" });
-      localStorage.setItem("chat_save", JSON.stringify(history));
+
+      history.push({
+        text: reply,
+        type: "ai"
+      });
+
+      localStorage.setItem(
+        "chat_save",
+        JSON.stringify(history)
+      );
+
+      if (voiceEnabled) {
+        speakText(reply);
+      }
+
     } catch (err) {
       showMsg("ত্রুটি: " + err.message, "ai");
     }
   }
+
+  // Enter চাপলে Send
+  document.getElementById("inp").addEventListener(
+    "keydown",
+    function(e) {
+      if (e.key === "Enter") send();
+    }
+  );
+
 </script>
+
 </body>
 </html>
