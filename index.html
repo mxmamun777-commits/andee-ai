@@ -333,7 +333,17 @@
         })
       });
 
-      const data = await res.json();
+      // ✅ নতুন পরিবর্তন: আগে টেক্সট হিসেবে নেওয়া, তারপর JSON পার্স
+      const rawText = await res.text();
+      let data;
+
+      try {
+        data = JSON.parse(rawText);
+      } catch (parseError) {
+        throw new Error(
+          "সার্ভারে এখন চাপ বেশি (কোড " + res.status + "), একটু পর আবার চেষ্টা করুন।"
+        );
+      }
 
       if (!res.ok) {
         throw new Error(
