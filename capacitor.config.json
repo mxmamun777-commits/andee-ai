@@ -1,0 +1,7 @@
+
+{
+  "appId": "com.andee.ai",
+  "appName": "Andee AI",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
