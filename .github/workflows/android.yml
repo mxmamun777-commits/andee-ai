@@ -1,4 +1,3 @@
-
 name: Build Andee AI APK
 
 on:
@@ -25,6 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
 
       - name: Install dependencies
         run: |
