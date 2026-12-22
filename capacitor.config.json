@@ -1,7 +1,8 @@
-
 {
-  "appId": "com.andee.ai",
+  "appId": "com.mxmamun777.andeeai",
   "appName": "Andee AI",
-  "webDir": "www"
-  "bundledWebRuntime": false
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
 }
