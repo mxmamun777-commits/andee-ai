@@ -9,7 +9,7 @@
 body{background:radial-gradient(circle at top,#0f1b33,#070b14 75%);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;height:100dvh;margin:0;overflow:hidden}
 .top-bar{background:rgba(17,24,39,.88);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;z-index:10;gap:4px}
 .top-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-#avatarStage{position:relative;flex:0 0 34vh;max-height:270px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+#avatarStage{position:relative;flex:0 0 33vh;max-height:260px;min-height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .holo-glow{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.4),rgba(37,99,235,.15) 55%,transparent 75%);filter:blur(20px);animation:pulse 3.2s infinite;transition:.4s}
 body.speaking .holo-glow{transform:scale(1.25);filter:blur(14px) brightness(1.5)}
 .holo-ring{position:absolute;width:215px;height:215px;border-radius:50%;border:1.5px dashed rgba(56,189,248,.55);animation:spin 16s linear infinite}
@@ -35,6 +35,7 @@ button{padding:10px 14px;border-radius:20px;border:none;background:#0284c7;color
 .hf-btn{background:#7c3aed;padding:6px 8px;font-size:11px}
 .hf-btn.off{background:#475569}
 .mem-btn{background:#d97706;padding:6px 8px;font-size:11px}
+.lang-btn{background:#0d9488;padding:6px 8px;font-size:11px}
 .speak-btn{background:#334155;padding:6px 10px;margin-top:7px;font-size:12px}
 .mic-listening{background:#dc2626!important;animation:pulse 1s infinite}
 #memoryModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
@@ -54,6 +55,7 @@ button{padding:10px 14px;border-radius:20px;border:none;background:#0284c7;color
 <div class="top-bar">
   <b>✦ Andee AI</b>
   <div class="top-actions">
+    <button class="lang-btn" id="langBtn" onclick="cycleLang()">🌐 বাংলা</button>
     <button class="hf-btn" id="hfToggle" onclick="toggleHF()">🤖 হ্যান্ডস-ফ্রি ON</button>
     <button class="voice-btn" id="voiceToggle" onclick="toggleVoice()">🔊 Voice ON</button>
     <button class="mem-btn" onclick="openMemory()">🧠 স্মৃতি</button>
@@ -98,7 +100,7 @@ button{padding:10px 14px;border-radius:20px;border:none;background:#0284c7;color
 
 <div class="bottom-bar">
   <button id="micBtn" onclick="toggleMic()">🎤</button>
-  <input type="text" id="inp" placeholder="লিখুন বা মাইকে বলুন...">
+  <input type="text" id="inp" placeholder="লিখুন বা মাইকে বলুন (বাংলা/English/हिंदी)...">
   <button onclick="send()">Send</button>
 </div>
 
@@ -117,15 +119,52 @@ button{padding:10px 14px;border-radius:20px;border:none;background:#0284c7;color
 
 <script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
-const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। সবসময় ব্যবহারকারীকে 'স্যার' বলে সম্বোধন করবে। উত্তর সংক্ষিপ্ত, স্পষ্ট ও স্মার্ট হবে। ব্যবহারকারীর ভাষাতেই উত্তর দেবে। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে।\n\n";
+
+// ✦ তিন ভাষার জারভিস নির্দেশ
+const JARVIS_RULE =
+  "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। " +
+  "ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। " +
+  "তুমি বাংলা (Bengali), ইংরেজি (English) এবং হিন্দি (Hindi) — এই তিনটি ভাষাই ভালো বুঝো ও বলতে পারো। " +
+  "ব্যবহারকারী যে ভাষায় লিখবে বা বলবে (বাংলা, ইংরেজি বা হিন্দি), ঠিক সেই ভাষাতেই উত্তর দেবে। " +
+  "বাংলায় উত্তর দিলে সবসময় 'স্যার' বলে সম্বোধন করবে; ইংরেজিতে 'Sir' এবং হিন্দিতে 'सर' বলে ডাকবে। " +
+  "উত্তর সংক্ষিপ্ত, স্পষ্ট ও স্মার্ট হবে। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে।\n\n";
 
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
 let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
 const chatBox = document.getElementById("chat");
 const statusText = document.getElementById("statusText");
 const micBtn = document.getElementById("micBtn");
+const langBtn = document.getElementById("langBtn");
+
 let voiceEnabled = true, handsFreeEnabled = true;
 let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0, currentRec = null;
+
+// ✦ ভয়েস ইনপুটের তিন ভাষার সাইকেল
+const LANG_MODES = [
+  { code: "bn-BD", label: "🌐 বাংলা", prefix: "bn" },
+  { code: "en-US", label: "🌐 English", prefix: "en" },
+  { code: "hi-IN", label: "🌐 हिंदी", prefix: "hi" }
+];
+let langIndex = 0;
+
+function cycleLang() {
+  langIndex = (langIndex + 1) % LANG_MODES.length;
+  langBtn.innerText = LANG_MODES[langIndex].label;
+  if (!isSpeaking && !isThinking) {
+    statusText.innerText = "● MIC: " + LANG_MODES[langIndex].label.replace("🌐 ", "");
+  }
+}
+
+// ✦ লেখার স্ক্রিপ্ট দেখে তিন ভাষার মধ্যে শনাক্ত করা
+function getLangInfo(text) {
+  if (/[\u0980-\u09FF]/.test(text)) {
+    return { tts: "bn", stt: "bn-BD", prefix: "bn", femalePitch: 1.55 };
+  }
+  if (/[\u0900-\u097F]/.test(text)) {
+    return { tts: "hi", stt: "hi-IN", prefix: "hi", femalePitch: 1.45 };
+  }
+  return { tts: "en", stt: "en-US", prefix: "en", femalePitch: 1.35 };
+}
 
 history.forEach(m => showMsg(m.text, m.type));
 
@@ -158,9 +197,7 @@ function clearChat() {
   history = [];
   chatBox.innerHTML = "";
   stopMic(false);
-  window.speechSynthesis && window.speechSynthesis.cancel();
-  isSpeaking = false;
-  document.body.classList.remove("speaking");
+  stopSpeaking();
   statusText.innerText = "● ANDEE AI ONLINE";
 }
 
@@ -185,7 +222,14 @@ function clearMemory() {
 }
 
 function autoExtractMemory(text) {
-  const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i, /আমার\s*প্রিয়\s*(.+)/i];
+  const pats = [
+    /মনে\s*রাখো[:,]?\s*(.+)/i,
+    /remember[:,]?\s*(.+)/i,
+    /याद\s*रखो[:,]?\s*(.+)/i,
+    /আমার\s*নাম\s*(.+)/i,
+    /my\s*name\s*is\s*(.+)/i,
+    /मेरा\s*नाम\s*(.+)/i
+  ];
   for (const p of pats) {
     if (p.test(text)) {
       if (!memory.includes(text.trim())) {
@@ -201,10 +245,7 @@ function autoExtractMemory(text) {
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
   document.getElementById("voiceToggle").innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
-  if (!voiceEnabled) {
-    window.speechSynthesis && window.speechSynthesis.cancel();
-    document.body.classList.remove("speaking");
-  }
+  if (!voiceEnabled) stopSpeaking();
 }
 
 function toggleHF() {
@@ -216,30 +257,159 @@ function toggleHF() {
   if (!handsFreeEnabled) stopMic(false);
 }
 
-function chooseVoice(lang) {
-  const vs = window.speechSynthesis.getVoices();
-  if (!vs.length) return null;
-  const lv = vs.filter(v => v.lang.toLowerCase().startsWith(lang === "bn-BD" ? "bn" : "en"));
-  return lv[0] || null;
+let currentAudio = null;
+let speakSession = 0;
+
+function stopSpeaking() {
+  speakSession++;
+  if (currentAudio) {
+    try { currentAudio.pause(); currentAudio.src = ""; } catch(e){}
+    currentAudio = null;
+  }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  isSpeaking = false;
+  document.body.classList.remove("speaking");
+  statusText.innerText = voiceEnabled ? "● ANDEE AI ONLINE" : "● VOICE OFF";
 }
 
-function speakText(text) {
-  if (!("speechSynthesis" in window) || !voiceEnabled) { onReplyFinished(); return; }
+function splitText(text, maxLen = 150) {
+  const parts = text.match(/[^.!?।\n]+[.!?।\n]*/g) || [text];
+  const chunks = [];
+  let cur = "";
+  for (let s of parts) {
+    s = s.trim();
+    if (!s) continue;
+    if ((cur + " " + s).length > maxLen) {
+      if (cur) chunks.push(cur);
+      if (s.length > maxLen) {
+        let words = s.split(" ");
+        let wc = "";
+        for (let w of words) {
+          if ((wc + " " + w).length > maxLen) {
+            if (wc) chunks.push(wc);
+            wc = w;
+          } else {
+            wc = wc ? wc + " " + w : w;
+          }
+        }
+        if (wc) chunks.push(wc);
+        cur = "";
+      } else {
+        cur = s;
+      }
+    } else {
+      cur = cur ? cur + " " + s : s;
+    }
+  }
+  if (cur) chunks.push(cur);
+  return chunks;
+}
+
+// তিন ভাষার ফোন-ভয়েস ফলব্যাক
+function fallbackWebSpeech(text, onDone) {
+  if (!("speechSynthesis" in window)) { onDone(); return; }
   window.speechSynthesis.cancel();
-  const clean = text.replace(/[*#_`]/g, "").replace(/https?:\/\/\S+/g, "");
-  const u = new SpeechSynthesisUtterance(clean);
-  u.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-BD" : "en-US";
-  u.rate = 0.95; u.pitch = 1.15;
-  const v = chooseVoice(u.lang);
-  if (v) u.voice = v;
-  u.onstart = () => { isSpeaking = true; document.body.classList.add("speaking"); statusText.innerText = "✦ SPEAKING..."; };
-  u.onend = () => { isSpeaking = false; document.body.classList.remove("speaking"); statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); };
-  u.onerror = () => { isSpeaking = false; document.body.classList.remove("speaking"); onReplyFinished(); };
+
+  const info = getLangInfo(text);
+  const vs = window.speechSynthesis.getVoices();
+
+  const candidates = vs.filter(v => {
+    const l = v.lang.toLowerCase();
+    if (info.prefix === "bn") return l.startsWith("bn");
+    if (info.prefix === "hi") return l.startsWith("hi");
+    return l.startsWith("en");
+  });
+
+  const femaleRegex = /female|woman|zira|samantha|susan|aria|jenny|sara|swara|heera|kalpana|lekha|हिन्दी|google/i;
+  const picked =
+    candidates.find(v => femaleRegex.test(v.name) && !/male/i.test(v.name)) ||
+    candidates[0] || null;
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = info.stt;
+  u.pitch = info.femalePitch;
+  u.rate = 0.95;
+  u.volume = 1;
+  if (picked) u.voice = picked;
+
+  u.onend = onDone;
+  u.onerror = onDone;
   window.speechSynthesis.speak(u);
 }
 
+// ✦ তিন ভাষার মিষ্টি মেয়েলি TTS (Google TTS + Fallback)
+function speakText(text) {
+  if (!voiceEnabled) { onReplyFinished(); return; }
+
+  stopSpeaking();
+  const session = ++speakSession;
+
+  const clean = text
+    .replace(/[*#_`]/g, "")
+    .replace(/https?:\/\/\S+/g, "লিংক");
+
+  if (!clean.trim()) { onReplyFinished(); return; }
+
+  const info = getLangInfo(clean);
+  const chunks = splitText(clean, 150);
+
+  isSpeaking = true;
+  document.body.classList.add("speaking");
+  statusText.innerText = "✦ SPEAKING...";
+
+  let idx = 0;
+
+  function playNext() {
+    if (session !== speakSession) return;
+
+    if (idx >= chunks.length) {
+      isSpeaking = false;
+      document.body.classList.remove("speaking");
+      statusText.innerText = "● ANDEE AI ONLINE";
+      onReplyFinished();
+      return;
+    }
+
+    const chunk = chunks[idx++];
+    const url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+      info.tts + "&q=" + encodeURIComponent(chunk);
+
+    const audio = new Audio(url);
+    currentAudio = audio;
+
+    audio.onended = () => {
+      if (session !== speakSession) return;
+      playNext();
+    };
+
+    audio.onerror = () => {
+      if (session !== speakSession) return;
+      fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
+        if (session !== speakSession) return;
+        isSpeaking = false;
+        document.body.classList.remove("speaking");
+        statusText.innerText = "● ANDEE AI ONLINE";
+        onReplyFinished();
+      });
+    };
+
+    audio.play().catch(() => {
+      if (session !== speakSession) return;
+      fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
+        if (session !== speakSession) return;
+        isSpeaking = false;
+        document.body.classList.remove("speaking");
+        statusText.innerText = "● ANDEE AI ONLINE";
+        onReplyFinished();
+      });
+    });
+  }
+
+  playNext();
+}
+
 function onReplyFinished() {
-  if (handsFreeEnabled && !userStopped && !isThinking) setTimeout(() => voiceInput(true), 700);
+  if (handsFreeEnabled && !userStopped && !isThinking) setTimeout(() => voiceInput(true), 750);
 }
 
 function toggleMic() {
@@ -256,14 +426,41 @@ function stopMic(mark) {
 function voiceInput(auto = false) {
   if (auto && (!handsFreeEnabled || userStopped)) return;
   if (isListening || isThinking || isSpeaking) return;
+
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!S) { if (!auto) alert("Voice Input সাপোর্ট নেই"); return; }
+
   const r = new S(); currentRec = r;
-  r.lang = "bn-BD"; r.interimResults = false;
-  r.onstart = () => { isListening = true; micBtn.classList.add("mic-listening"); statusText.innerText = "🎙 LISTENING..."; };
-  r.onresult = (e) => { isListening = false; micBtn.classList.remove("mic-listening"); document.getElementById("inp").value = e.results[0][0].transcript; send(); };
-  r.onerror = () => { isListening = false; micBtn.classList.remove("mic-listening"); if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); } };
-  r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); };
+  r.lang = LANG_MODES[langIndex].code; // বাংলা / English / हिंदी
+  r.interimResults = false;
+
+  r.onstart = () => {
+    isListening = true;
+    micBtn.classList.add("mic-listening");
+    statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ", "") + ")...";
+  };
+
+  r.onresult = (e) => {
+    isListening = false;
+    micBtn.classList.remove("mic-listening");
+    document.getElementById("inp").value = e.results[0][0].transcript;
+    send();
+  };
+
+  r.onerror = () => {
+    isListening = false;
+    micBtn.classList.remove("mic-listening");
+    if (auto && handsFreeEnabled && !userStopped && !r._manual) {
+      noSpeechCount++;
+      if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200);
+    }
+  };
+
+  r.onend = () => {
+    isListening = false;
+    micBtn.classList.remove("mic-listening");
+  };
+
   try { r.start(); } catch(e){}
 }
 
@@ -271,8 +468,10 @@ async function send() {
   const inp = document.getElementById("inp");
   const text = inp.value.trim();
   if (!text) return;
+
   stopMic(false);
   autoExtractMemory(text);
+
   showMsg(text, "user");
   history.push({ text, type: "user" });
   localStorage.setItem("chat_save", JSON.stringify(history));
@@ -281,7 +480,7 @@ async function send() {
   statusText.innerText = "⟳ THINKING...";
 
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
-  const chatContext = history.slice(-6).map(m => (m.type==="user"?"স্যার: ":"Andee: ") + m.text).join("\n");
+  const chatContext = history.slice(-6).map(m => (m.type==="user"?"User: ":"Andee: ") + m.text).join("\n");
   const fullText = JARVIS_RULE + "স্মৃতি:\n" + memBlock + "\n\nকথোপকথন:\n" + chatContext;
 
   try {
@@ -292,19 +491,36 @@ async function send() {
     });
     const raw = await res.text();
     let data;
-    try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি (কোড " + res.status + "), একটু পর চেষ্টা করুন।"); }
+    try { data = JSON.parse(raw); } catch(e) {
+      throw new Error("সার্ভারে চাপ বেশি (কোড " + res.status + "), একটু পর চেষ্টা করুন।");
+    }
     if (!res.ok) throw new Error(data.error || data.message || "Server Error " + res.status);
-    let reply = data.reply || data.response || data.text || data.answer || (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || "দুঃখিত স্যার, উত্তর পাইনি।";
-    if (!reply.includes("স্যার")) reply = "স্যার, " + reply;
+
+    let reply =
+      data.reply || data.response || data.text || data.answer ||
+      (data.candidates && data.candidates[0]?.content?.parts[0]?.text) ||
+      "দুঃখিত স্যার, উত্তর পাইনি।";
+
+    // ভাষা অনুযায়ী সম্বোধন নিশ্চিত করা
+    if (/[\u0980-\u09FF]/.test(reply) && !reply.includes("স্যার")) {
+      reply = "স্যার, " + reply;
+    } else if (/[\u0900-\u097F]/.test(reply) && !reply.includes("सर")) {
+      reply = "सर, " + reply;
+    } else if (!/[\u0980-\u09FF\u0900-\u097F]/.test(reply) && !/sir/i.test(reply)) {
+      reply = "Sir, " + reply;
+    }
+
     showMsg(reply, "ai");
     history.push({ text: reply, type: "ai" });
     localStorage.setItem("chat_save", JSON.stringify(history));
     isThinking = false;
-    if (voiceEnabled) speakText(reply); else { statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); }
+
+    if (voiceEnabled) speakText(reply);
+    else { statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); }
   } catch (err) {
     isThinking = false;
     statusText.innerText = "● ANDEE AI ONLINE";
-    showMsg("স্যার, " + err.message, "ai");
+    showMsg("ত্রুটি: " + err.message, "ai");
   }
 }
 
