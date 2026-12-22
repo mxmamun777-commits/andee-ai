@@ -1,384 +1,63 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Andee AI — Jarvis Mode</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      background: radial-gradient(circle at top, #0f1b33 0%, #070b14 75%);
-      color: white;
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      margin: 0;
-      overflow: hidden;
-    }
-
-    .top-bar {
-      background: rgba(17, 24, 39, 0.88);
-      padding: 8px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      backdrop-filter: blur(8px);
-      z-index: 10;
-      gap: 6px;
-    }
-
-    .top-actions {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    /* হলোগ্রাম অ্যাভাটার স্টেজ */
-    #avatarStage {
-      position: relative;
-      flex: 0 0 36vh;
-      max-height: 285px;
-      min-height: 200px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: radial-gradient(circle at 50% 55%, rgba(14, 116, 144, 0.22) 0%, transparent 70%);
-    }
-
-    #avatarStage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: 
-        linear-gradient(rgba(56,189,248,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56,189,248,0.06) 1px, transparent 1px);
-      background-size: 24px 24px;
-      mask-image: radial-gradient(circle, black 30%, transparent 80%);
-      pointer-events: none;
-    }
-
-    .holo-glow {
-      position: absolute;
-      width: 250px;
-      height: 250px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(56,189,248,0.4) 0%, rgba(37,99,235,0.16) 55%, transparent 75%);
-      filter: blur(20px);
-      animation: pulseGlow 3.2s ease-in-out infinite;
-      transition: transform 0.4s ease, filter 0.4s ease;
-    }
-
-    body.speaking .holo-glow {
-      transform: scale(1.28);
-      filter: blur(14px) brightness(1.55);
-    }
-
-    .holo-ring {
-      position: absolute;
-      width: 225px;
-      height: 225px;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(56, 189, 248, 0.55);
-      animation: spinRing 16s linear infinite;
-    }
-
-    .holo-ring.inner {
-      width: 180px;
-      height: 180px;
-      border-style: solid;
-      border-color: rgba(59, 130, 246, 0.35);
-      animation-direction: reverse;
-      animation-duration: 11s;
-    }
-
-    body.speaking .holo-ring {
-      border-color: rgba(125, 211, 252, 0.95);
-      animation-duration: 4s;
-    }
-
-    .spark {
-      position: absolute;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #7dd3fc;
-      box-shadow: 0 0 10px #38bdf8;
-      opacity: 0.75;
-      animation: floatSpark 4s ease-in-out infinite;
-    }
-    .spark.s1 { top: 18%; left: 24%; animation-delay: 0s; }
-    .spark.s2 { top: 28%; right: 22%; animation-delay: 1.2s; }
-    .spark.s3 { bottom: 24%; left: 18%; animation-delay: 2.1s; }
-    .spark.s4 { bottom: 20%; right: 20%; animation-delay: 0.7s; }
-
-    .holo-avatar {
-      position: relative;
-      width: 190px;
-      height: 220px;
-      z-index: 2;
-      filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.7));
-      animation: floatGirl 4s ease-in-out infinite;
-      transition: transform 0.3s ease;
-    }
-
-    body.speaking .holo-avatar {
-      animation: floatGirl 1.4s ease-in-out infinite;
-    }
-
-    .eyes-blink {
-      transform-origin: center;
-      animation: blinkEye 4.6s infinite;
-    }
-
-    .mouth-closed {
-      opacity: 1;
-      transition: opacity 0.15s;
-    }
-    .mouth-open {
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-    body.speaking .mouth-closed { opacity: 0; }
-    body.speaking .mouth-open {
-      opacity: 1;
-      animation: talkMouth 0.28s infinite alternate;
-      transform-origin: 100px 102px;
-    }
-
-    .status-pill {
-      position: relative;
-      z-index: 3;
-      margin-top: -4px;
-      font-size: 11px;
-      letter-spacing: 1px;
-      color: #7dd3fc;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      padding: 4px 12px;
-      border-radius: 99px;
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
-    }
-
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 15px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 5;
-    }
-
-    .msg {
-      padding: 12px;
-      border-radius: 14px;
-      max-width: 84%;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 15px;
-    }
-
-    .msg a {
-      color: #7dd3fc;
-      text-decoration: underline;
-      font-weight: bold;
-      word-break: break-all;
-    }
-
-    .user {
-      background: #2563eb;
-      align-self: flex-end;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-    }
-
-    .ai {
-      background: rgba(30, 41, 59, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      align-self: flex-start;
-    }
-
-    .bottom-bar {
-      display: flex;
-      padding: 10px;
-      background: rgba(17, 24, 39, 0.95);
-      gap: 8px;
-      z-index: 10;
-    }
-
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 12px;
-      border-radius: 20px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: #1e293b;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
-
-    input:focus { border-color: #38bdf8; }
-
-    button {
-      padding: 10px 14px;
-      border-radius: 20px;
-      border: none;
-      background: #0284c7;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .voice-btn {
-      background: #16a34a;
-      font-size: 11px;
-      padding: 6px 8px;
-    }
-
-    .hf-btn {
-      background: #7c3aed;
-      font-size: 11px;
-      padding: 6px 8px;
-    }
-
-    .mem-btn {
-      background: #d97706;
-      font-size: 11px;
-      padding: 6px 8px;
-    }
-
-    .hf-btn.off { background: #475569; }
-
-    .speak-btn {
-      background: #334155;
-      padding: 6px 10px;
-      margin-top: 7px;
-      font-size: 12px;
-    }
-
-    .mic-listening {
-      background: #dc2626 !important;
-      animation: pulseMic 1s infinite;
-    }
-
-    /* মেমোরি মডাল */
-    #memoryModal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 99;
-      padding: 16px;
-    }
-
-    #memoryModal.open { display: flex; }
-
-    .mem-card {
-      background: #0f172a;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 420px;
-      padding: 16px;
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25);
-    }
-
-    .mem-card h3 {
-      margin: 0 0 8px;
-      color: #7dd3fc;
-      font-size: 16px;
-    }
-
-    .mem-card p {
-      margin: 0 0 10px;
-      font-size: 12px;
-      color: #94a3b8;
-    }
-
-    .mem-card textarea {
-      width: 100%;
-      height: 130px;
-      background: #1e293b;
-      color: white;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px;
-      font-size: 14px;
-      outline: none;
-      resize: vertical;
-    }
-
-    .mem-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    @keyframes pulseMic {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
-    @keyframes floatGirl {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 0.75; transform: scale(0.96); }
-      50% { opacity: 1; transform: scale(1.06); }
-    }
-
-    @keyframes spinRing {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
-    @keyframes blinkEye {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.1); }
-    }
-
-    @keyframes talkMouth {
-      0% { transform: scaleY(0.6); }
-      100% { transform: scaleY(1.4); }
-    }
-
-    @keyframes floatSpark {
-      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.6; }
-      50% { transform: translateY(-9px) scale(1.3); opacity: 1; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andee AI — Jarvis</title>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at top,#0f1b33,#070b14 75%);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;height:100dvh;margin:0;overflow:hidden}
+.top-bar{background:rgba(17,24,39,.88);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;z-index:10;gap:4px}
+.top-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+#avatarStage{position:relative;flex:0 0 34vh;max-height:270px;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.holo-glow{position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.4),rgba(37,99,235,.15) 55%,transparent 75%);filter:blur(20px);animation:pulse 3.2s infinite;transition:.4s}
+body.speaking .holo-glow{transform:scale(1.25);filter:blur(14px) brightness(1.5)}
+.holo-ring{position:absolute;width:215px;height:215px;border-radius:50%;border:1.5px dashed rgba(56,189,248,.55);animation:spin 16s linear infinite}
+.holo-ring.inner{width:175px;height:175px;border-style:solid;border-color:rgba(59,130,246,.35);animation-direction:reverse;animation-duration:11s}
+body.speaking .holo-ring{border-color:#7dd3fc;animation-duration:4s}
+.spark{position:absolute;width:5px;height:5px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 10px #38bdf8;animation:float 4s ease-in-out infinite}
+.s1{top:18%;left:24%}.s2{top:28%;right:22%;animation-delay:1s}.s3{bottom:24%;left:18%;animation-delay:2s}.s4{bottom:20%;right:20%;animation-delay:.6s}
+.holo-avatar{position:relative;width:185px;height:215px;z-index:2;filter:drop-shadow(0 0 18px rgba(56,189,248,.7));animation:float 4s ease-in-out infinite}
+.eyes-blink{transform-origin:center;animation:blink 4.6s infinite}
+.mouth-open{opacity:0}
+body.speaking .mouth-closed{opacity:0}
+body.speaking .mouth-open{opacity:1;animation:talk .28s infinite alternate;transform-origin:100px 102px}
+.status-pill{z-index:3;font-size:11px;letter-spacing:1px;color:#7dd3fc;background:rgba(15,23,42,.8);border:1px solid rgba(56,189,248,.45);padding:4px 12px;border-radius:99px}
+#chat{flex:1;overflow-y:auto;padding:10px 14px 18px;display:flex;flex-direction:column;gap:10px}
+.msg{padding:12px;border-radius:14px;max-width:84%;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.msg a{color:#7dd3fc;text-decoration:underline;font-weight:bold;word-break:break-all}
+.user{background:#2563eb;align-self:flex-end}
+.ai{background:rgba(30,41,59,.92);border:1px solid rgba(56,189,248,.22);align-self:flex-start}
+.bottom-bar{display:flex;padding:10px;background:rgba(17,24,39,.95);gap:8px}
+input{flex:1;min-width:0;padding:12px;border-radius:20px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:16px;outline:none}
+button{padding:10px 14px;border-radius:20px;border:none;background:#0284c7;color:#fff;font-weight:bold;cursor:pointer;font-size:12px}
+.voice-btn{background:#16a34a;padding:6px 8px;font-size:11px}
+.hf-btn{background:#7c3aed;padding:6px 8px;font-size:11px}
+.hf-btn.off{background:#475569}
+.mem-btn{background:#d97706;padding:6px 8px;font-size:11px}
+.speak-btn{background:#334155;padding:6px 10px;margin-top:7px;font-size:12px}
+.mic-listening{background:#dc2626!important;animation:pulse 1s infinite}
+#memoryModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#memoryModal.open{display:flex}
+.mem-card{background:#0f172a;border:1px solid rgba(56,189,248,.45);border-radius:16px;width:100%;max-width:420px;padding:16px}
+.mem-card h3{margin:0 0 8px;color:#7dd3fc;font-size:16px}
+.mem-card textarea{width:100%;height:130px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px}
+.mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes pulse{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes talk{0%{transform:scaleY(.6)}100%{transform:scaleY(1.4)}}
+</style>
 </head>
-
 <body>
-
 <div class="top-bar">
   <b>✦ Andee AI</b>
-
   <div class="top-actions">
-    <button class="hf-btn" id="hfToggle"
-      onclick="toggleHandsFree()">🤖 হ্যান্ডস-ফ্রি ON</button>
-
-    <button class="voice-btn" id="voiceToggle"
-      onclick="toggleVoice()">🔊 Voice ON</button>
-
+    <button class="hf-btn" id="hfToggle" onclick="toggleHF()">🤖 হ্যান্ডস-ফ্রি ON</button>
+    <button class="voice-btn" id="voiceToggle" onclick="toggleVoice()">🔊 Voice ON</button>
     <button class="mem-btn" onclick="openMemory()">🧠 স্মৃতি</button>
-
-    <button onclick="clearChat()"
-      style="background:#ef4444;padding:6px 8px;font-size:11px;">
-      মুছুন
-    </button>
+    <button onclick="clearChat()" style="background:#ef4444;padding:6px 8px;font-size:11px">মুছুন</button>
   </div>
 </div>
 
@@ -386,111 +65,32 @@
   <div class="holo-ring"></div>
   <div class="holo-ring inner"></div>
   <div class="holo-glow"></div>
-  <div class="spark s1"></div>
-  <div class="spark s2"></div>
-  <div class="spark s3"></div>
-  <div class="spark s4"></div>
-
-  <svg class="holo-avatar" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+  <div class="spark s1"></div><div class="spark s2"></div><div class="spark s3"></div><div class="spark s4"></div>
+  <svg class="holo-avatar" viewBox="0 0 200 230">
     <defs>
-      <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#bae6fd"/>
-        <stop offset="45%" stop-color="#38bdf8"/>
-        <stop offset="100%" stop-color="#1d4ed8"/>
-      </linearGradient>
-      <linearGradient id="suitGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.9"/>
-        <stop offset="55%" stop-color="#1d4ed8" stop-opacity="0.82"/>
-        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9"/>
-      </linearGradient>
-      <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#e0f2fe"/>
-        <stop offset="100%" stop-color="#93c5fd"/>
-      </linearGradient>
-      <linearGradient id="eyeBlue" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0284c7"/>
-        <stop offset="60%" stop-color="#38bdf8"/>
-        <stop offset="100%" stop-color="#bae6fd"/>
-      </linearGradient>
-      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="2.5" result="blur"/>
-        <feMerge>
-          <feMergeNode in="blur"/>
-          <feMergeNode in="SourceGraphic"/>
-        </feMerge>
-      </filter>
+      <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#bae6fd"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient>
+      <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9" stop-opacity=".9"/><stop offset="100%" stop-color="#0f172a" stop-opacity=".9"/></linearGradient>
+      <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#93c5fd"/></linearGradient>
+      <linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
     </defs>
-
-    <!-- পেছনের চুল -->
-    <path d="M58 65 C38 105 45 160 62 182 C52 140 65 98 76 72 Z" fill="url(#hairGrad)" opacity="0.88"/>
-    <path d="M142 65 C162 105 155 160 138 182 C148 140 135 98 124 72 Z" fill="url(#hairGrad)" opacity="0.88"/>
-
-    <!-- সাইবার স্যুট -->
-    <path d="M82 118 L118 118 L132 136 C142 150 146 178 148 210 L52 210 C54 178 58 150 68 136 Z"
-      fill="url(#suitGrad)" stroke="#7dd3fc" stroke-width="1.6"/>
-
-    <!-- বাহু -->
-    <path d="M68 136 C56 148 52 174 54 200 L64 200 C64 176 68 156 76 144 Z" fill="#2563eb" opacity="0.85" stroke="#7dd3fc" stroke-width="1"/>
-    <path d="M132 136 C144 148 148 174 146 200 L136 200 C136 176 132 156 124 144 Z" fill="#2563eb" opacity="0.85" stroke="#7dd3fc" stroke-width="1"/>
-
-    <!-- বুকের V -->
-    <path d="M86 140 L100 159 L114 140" fill="none" stroke="#e0f2fe" stroke-width="3.2" stroke-linecap="round" filter="url(#glow)"/>
-    <path d="M94 128 L100 136 L106 128" fill="none" stroke="#7dd3fc" stroke-width="1.5" opacity="0.7"/>
-
-    <!-- হলোগ্রাম রেখা -->
-    <path d="M76 172 H124" stroke="#7dd3fc" stroke-width="1" opacity="0.45"/>
-    <path d="M70 192 H130" stroke="#38bdf8" stroke-width="1" opacity="0.35"/>
-
-    <!-- গলা -->
-    <path d="M92 106 L108 106 L110 122 L90 122 Z" fill="#93c5fd" opacity="0.9"/>
-
-    <!-- মুখ -->
-    <path d="M72 82 C72 56 128 56 128 82 C128 102 115 116 100 116 C85 116 72 102 72 82 Z"
-      fill="url(#skinGrad)" stroke="#7dd3fc" stroke-width="1"/>
-
-    <!-- সামনের চুল -->
-    <path d="M68 84 C68 46 132 46 132 84 C126 66 116 58 100 60 C84 58 74 66 68 84 Z" fill="url(#hairGrad)"/>
-    <path d="M72 68 C80 54 90 52 100 56 C92 62 82 64 72 68 Z" fill="#bae6fd" opacity="0.65"/>
-    <path d="M128 68 C120 54 110 52 100 56 C108 62 118 64 128 68 Z" fill="#bae6fd" opacity="0.65"/>
-
-    <!-- চোখ -->
+    <path d="M58 65 C38 105 45 160 62 182 C52 140 65 98 76 72 Z" fill="url(#hg)" opacity=".88"/>
+    <path d="M142 65 C162 105 155 160 138 182 C148 140 135 98 124 72 Z" fill="url(#hg)" opacity=".88"/>
+    <path d="M82 118 L118 118 L132 136 C142 150 146 178 148 210 L52 210 C54 178 58 150 68 136 Z" fill="url(#sg)" stroke="#7dd3fc" stroke-width="1.6"/>
+    <path d="M86 140 L100 159 L114 140" fill="none" stroke="#e0f2fe" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M76 172 H124" stroke="#7dd3fc" opacity=".45"/>
+    <path d="M92 106 L108 106 L110 122 L90 122 Z" fill="#93c5fd"/>
+    <path d="M72 82 C72 56 128 56 128 82 C128 102 115 116 100 116 C85 116 72 102 72 82 Z" fill="url(#fg)" stroke="#7dd3fc"/>
+    <path d="M68 84 C68 46 132 46 132 84 C126 66 116 58 100 60 C84 58 74 66 68 84 Z" fill="url(#hg)"/>
     <g class="eyes-blink">
-      <ellipse cx="86" cy="86" rx="7.2" ry="8.2" fill="#ffffff"/>
-      <ellipse cx="86" cy="86.5" rx="5.4" ry="6.8" fill="url(#eyeBlue)"/>
-      <ellipse cx="86" cy="87" rx="2.6" ry="3.8" fill="#0f172a"/>
-      <circle cx="84" cy="83.5" r="1.8" fill="#ffffff"/>
-      <circle cx="88.2" cy="88.5" r="0.9" fill="#bae6fd"/>
-      <path d="M77.5 80.5 Q86 76.5 94.5 80.5" fill="none" stroke="#0369a1" stroke-width="2" stroke-linecap="round"/>
-      <path d="M78 82 Q86 78.5 94 82" fill="none" stroke="#38bdf8" stroke-width="0.8" opacity="0.7"/>
-
-      <ellipse cx="114" cy="86" rx="7.2" ry="8.2" fill="#ffffff"/>
-      <ellipse cx="114" cy="86.5" rx="5.4" ry="6.8" fill="url(#eyeBlue)"/>
-      <ellipse cx="114" cy="87" rx="2.6" ry="3.8" fill="#0f172a"/>
-      <circle cx="112" cy="83.5" r="1.8" fill="#ffffff"/>
-      <circle cx="116.2" cy="88.5" r="0.9" fill="#bae6fd"/>
-      <path d="M105.5 80.5 Q114 76.5 122.5 80.5" fill="none" stroke="#0369a1" stroke-width="2" stroke-linecap="round"/>
-      <path d="M106 82 Q114 78.5 122 82" fill="none" stroke="#38bdf8" stroke-width="0.8" opacity="0.7"/>
+      <ellipse cx="86" cy="86" rx="7" ry="8" fill="#fff"/><ellipse cx="86" cy="86.5" rx="5" ry="6.5" fill="url(#eg)"/><ellipse cx="86" cy="87" rx="2.5" ry="3.6" fill="#0f172a"/><circle cx="84" cy="83.5" r="1.7" fill="#fff"/>
+      <ellipse cx="114" cy="86" rx="7" ry="8" fill="#fff"/><ellipse cx="114" cy="86.5" rx="5" ry="6.5" fill="url(#eg)"/><ellipse cx="114" cy="87" rx="2.5" ry="3.6" fill="#0f172a"/><circle cx="112" cy="83.5" r="1.7" fill="#fff"/>
     </g>
-
-    <!-- ভুরু -->
     <path d="M76 74 Q85 70.5 93 73.5" fill="none" stroke="#1e40af" stroke-width="1.7" stroke-linecap="round"/>
     <path d="M124 74 Q115 70.5 107 73.5" fill="none" stroke="#1e40af" stroke-width="1.7" stroke-linecap="round"/>
-
-    <!-- নাক -->
     <path d="M100 89 L98.5 94 L101.5 94" fill="none" stroke="#60a5fa" stroke-width="1.2" stroke-linecap="round"/>
-
-    <!-- মুখ/ঠোঁট -->
     <path class="mouth-closed" d="M93 101.5 Q100 106 107 101.5" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/>
     <ellipse class="mouth-open" cx="100" cy="102.5" rx="4.2" ry="3.2" fill="#0369a1"/>
-
-    <!-- গালের আভা -->
-    <ellipse cx="78" cy="95" rx="4.5" ry="2.2" fill="#38bdf8" opacity="0.28"/>
-    <ellipse cx="122" cy="95" rx="4.5" ry="2.2" fill="#38bdf8" opacity="0.28"/>
-
-    <!-- কলার -->
-    <path d="M80 118 Q100 126 120 118" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.8"/>
   </svg>
-
   <div class="status-pill" id="statusText">● ANDEE AI ONLINE</div>
 </div>
 
@@ -502,164 +102,213 @@
   <button onclick="send()">Send</button>
 </div>
 
-<!-- স্থায়ী স্মৃতি মডাল -->
 <div id="memoryModal">
   <div class="mem-card">
     <h3>🧠 Andee-র স্থায়ী স্মৃতি</h3>
-    <p>প্রতি লাইনে একটি করে তথ্য লিখুন (যেমন: আমার প্রিয় রং নীল, আমার জন্মদিন ১০ জানুয়ারি ইত্যাদি)। চ্যাট মুছে দিলেও এটি মনে রাখবে।</p>
-    <textarea id="memoryInput" placeholder="এখানে স্মৃতির তথ্য লিখুন..."></textarea>
+    <p>প্রতি লাইনে একটি তথ্য লিখুন (যেমন: আমার প্রিয় রং নীল)। চ্যাট মুছলেও মনে রাখবে।</p>
+    <textarea id="memoryInput" placeholder="এখানে স্মৃতি লিখুন..."></textarea>
     <div class="mem-actions">
-      <button style="background:#475569;" onclick="closeMemory()">বন্ধ</button>
-      <button style="background:#dc2626;" onclick="clearMemory()">সব মুছুন</button>
-      <button style="background:#16a34a;" onclick="saveMemory()">সেভ করুন</button>
+      <button style="background:#475569" onclick="closeMemory()">বন্ধ</button>
+      <button style="background:#dc2626" onclick="clearMemory()">সব মুছুন</button>
+      <button style="background:#16a34a" onclick="saveMemory()">সেভ করুন</button>
     </div>
   </div>
 </div>
 
 <script>
-  const WORKER_URL =
-    "https://andee-ai-backend.mxmamun777.workers.dev/chat";
+const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
+const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। সবসময় ব্যবহারকারীকে 'স্যার' বলে সম্বোধন করবে। উত্তর সংক্ষিপ্ত, স্পষ্ট ও স্মার্ট হবে। ব্যবহারকারীর ভাষাতেই উত্তর দেবে। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে।\n\n";
 
-  // ✦ ফিচার ৬: J.A.R.V.I.S. পার্সোনালিটি রুল
-  const JARVIS_RULE =
-    "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। " +
-    "তোমার ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত এবং মাঝে মাঝে হালকা রসিকতাপূর্ণ। " +
-    "স্থায়ী নির্দেশ: তুমি ব্যবহারকারীকে সবসময় সম্মানের সাথে 'স্যার' বলে সম্বোধন করবে। কখনো নাম ধরে ডাকবে না, সবসময় 'স্যার' বলবে। " +
-    "উত্তর সংক্ষিপ্ত, স্পষ্ট, কার্যকর ও স্মার্ট হবে — প্রয়োজনে ধাপে ধাপে গুছিয়ে দেবে। " +
-    "কখনো নিজেকে সাধারণ চ্যাটবট বলবে না; তুমি স্যারের পার্সোনাল AI। " +
-    "ব্যবহারকারী যে ভাষায় (বাংলা/ইংরেজি/বাংলিশ) লিখবে, সেই ভাষাতেই উত্তর দেবে। " +
-    "কোনো ওয়েবসাইট বা লিংক দরকার হলে সম্পূর্ণ https:// লিংক দেবে যাতে স্যার সরাসরি ক্লিক করতে পারেন।\n\n";
+let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
+let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
+const chatBox = document.getElementById("chat");
+const statusText = document.getElementById("statusText");
+const micBtn = document.getElementById("micBtn");
+let voiceEnabled = true, handsFreeEnabled = true;
+let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0, currentRec = null;
 
-  let history =
-    JSON.parse(localStorage.getItem("chat_save") || "[]");
+history.forEach(m => showMsg(m.text, m.type));
 
-  // ✦ ফিচার ৪: স্থায়ী স্মৃতি (localStorage)
-  let memory =
-    JSON.parse(localStorage.getItem("andee_memory") || "[]");
+function formatLinks(raw) {
+  let t = raw.replace(/\*\*/g, "").replace(/`/g, "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  t = t.replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  t = t.replace(/(^|[\s])(https?:\/\/[^\s<"]+)/g, '$1<a href="$2" target="_blank">$2</a>');
+  return t;
+}
 
-  const chatBox = document.getElementById("chat");
-  const statusText = document.getElementById("statusText");
-  const micBtn = document.getElementById("micBtn");
-
-  let voiceEnabled = true;
-  let handsFreeEnabled = true;
-
-  let isListening = false;
-  let isSpeaking = false;
-  let isThinking = false;
-  let userStopped = false;
-  let noSpeechCount = 0;
-  let currentRec = null;
-
-  history.forEach(m => showMsg(m.text, m.type));
-
-  // ✦ ফিচার ৩: লিংক ক্লিকযোগ্য করে মেসেজ রেন্ডার
-  function formatTextWithLinks(raw) {
-    let clean = raw.replace(/\*\*/g, "").replace(/`/g, "");
-    // HTML escape
-    clean = clean
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-    // [text](https://...) বা [https://...] (https://...)
-    clean = clean.replace(
-      /\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
-    );
-    clean = clean.replace(
-      /\[(https?:\/\/[^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>'
-    );
-
-    // বাকি খোলা URL
-    clean = clean.replace(
-      /(?<!href=")(https?:\/\/[^\s<"]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-    );
-
-    return clean;
+function showMsg(text, type) {
+  const div = document.createElement("div");
+  div.className = "msg " + type;
+  const content = document.createElement("div");
+  content.innerHTML = formatLinks(text);
+  div.appendChild(content);
+  if (type === "ai") {
+    const btn = document.createElement("button");
+    btn.className = "speak-btn";
+    btn.innerText = "🔊 আবার শুনুন";
+    btn.onclick = () => speakText(text);
+    div.appendChild(btn);
   }
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
 
-  function showMsg(text, type) {
-    const div = document.createElement("div");
-    div.className = "msg " + type;
+function clearChat() {
+  localStorage.removeItem("chat_save");
+  history = [];
+  chatBox.innerHTML = "";
+  stopMic(false);
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  isSpeaking = false;
+  document.body.classList.remove("speaking");
+  statusText.innerText = "● ANDEE AI ONLINE";
+}
 
-    const content = document.createElement("div");
-    content.innerHTML = formatTextWithLinks(text);
-    div.appendChild(content);
+function openMemory() {
+  document.getElementById("memoryInput").value = memory.join("\n");
+  document.getElementById("memoryModal").classList.add("open");
+}
+function closeMemory() {
+  document.getElementById("memoryModal").classList.remove("open");
+}
+function saveMemory() {
+  memory = document.getElementById("memoryInput").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);
+  localStorage.setItem("andee_memory", JSON.stringify(memory));
+  closeMemory();
+}
+function clearMemory() {
+  if (confirm("সব স্মৃতি মুছবেন স্যার?")) {
+    memory = [];
+    localStorage.removeItem("andee_memory");
+    document.getElementById("memoryInput").value = "";
+  }
+}
 
-    if (type === "ai") {
-      const btn = document.createElement("button");
-      btn.className = "speak-btn";
-      btn.innerText = "🔊 আবার শুনুন";
-      btn.onclick = () => speakText(text);
-      div.appendChild(btn);
+function autoExtractMemory(text) {
+  const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i, /আমার\s*প্রিয়\s*(.+)/i];
+  for (const p of pats) {
+    if (p.test(text)) {
+      if (!memory.includes(text.trim())) {
+        memory.push(text.trim());
+        if (memory.length > 30) memory.shift();
+        localStorage.setItem("andee_memory", JSON.stringify(memory));
+      }
+      break;
     }
-
-    chatBox.appendChild(div);
-    chatBox.scrollTop = chatBox.scrollHeight;
   }
+}
 
-  function clearChat() {
-    localStorage.removeItem("chat_save");
-    history = [];
-    chatBox.innerHTML = "";
-    stopMic(false);
-    window.speechSynthesis.cancel();
-    isSpeaking = false;
+function toggleVoice() {
+  voiceEnabled = !voiceEnabled;
+  document.getElementById("voiceToggle").innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
+  if (!voiceEnabled) {
+    window.speechSynthesis && window.speechSynthesis.cancel();
     document.body.classList.remove("speaking");
+  }
+}
+
+function toggleHF() {
+  handsFreeEnabled = !handsFreeEnabled;
+  userStopped = !handsFreeEnabled;
+  const b = document.getElementById("hfToggle");
+  b.innerText = handsFreeEnabled ? "🤖 হ্যান্ডস-ফ্রি ON" : "🤖 হ্যান্ডস-ফ্রি OFF";
+  b.classList.toggle("off", !handsFreeEnabled);
+  if (!handsFreeEnabled) stopMic(false);
+}
+
+function chooseVoice(lang) {
+  const vs = window.speechSynthesis.getVoices();
+  if (!vs.length) return null;
+  const lv = vs.filter(v => v.lang.toLowerCase().startsWith(lang === "bn-BD" ? "bn" : "en"));
+  return lv[0] || null;
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window) || !voiceEnabled) { onReplyFinished(); return; }
+  window.speechSynthesis.cancel();
+  const clean = text.replace(/[*#_`]/g, "").replace(/https?:\/\/\S+/g, "");
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = /[\u0980-\u09FF]/.test(clean) ? "bn-BD" : "en-US";
+  u.rate = 0.95; u.pitch = 1.15;
+  const v = chooseVoice(u.lang);
+  if (v) u.voice = v;
+  u.onstart = () => { isSpeaking = true; document.body.classList.add("speaking"); statusText.innerText = "✦ SPEAKING..."; };
+  u.onend = () => { isSpeaking = false; document.body.classList.remove("speaking"); statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); };
+  u.onerror = () => { isSpeaking = false; document.body.classList.remove("speaking"); onReplyFinished(); };
+  window.speechSynthesis.speak(u);
+}
+
+function onReplyFinished() {
+  if (handsFreeEnabled && !userStopped && !isThinking) setTimeout(() => voiceInput(true), 700);
+}
+
+function toggleMic() {
+  if (isListening) { stopMic(true); return; }
+  userStopped = false; noSpeechCount = 0; voiceInput(false);
+}
+
+function stopMic(mark) {
+  if (mark) userStopped = true;
+  if (currentRec) { currentRec._manual = true; try { currentRec.abort(); } catch(e){} }
+  isListening = false; micBtn.classList.remove("mic-listening");
+}
+
+function voiceInput(auto = false) {
+  if (auto && (!handsFreeEnabled || userStopped)) return;
+  if (isListening || isThinking || isSpeaking) return;
+  const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!S) { if (!auto) alert("Voice Input সাপোর্ট নেই"); return; }
+  const r = new S(); currentRec = r;
+  r.lang = "bn-BD"; r.interimResults = false;
+  r.onstart = () => { isListening = true; micBtn.classList.add("mic-listening"); statusText.innerText = "🎙 LISTENING..."; };
+  r.onresult = (e) => { isListening = false; micBtn.classList.remove("mic-listening"); document.getElementById("inp").value = e.results[0][0].transcript; send(); };
+  r.onerror = () => { isListening = false; micBtn.classList.remove("mic-listening"); if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); } };
+  r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); };
+  try { r.start(); } catch(e){}
+}
+
+async function send() {
+  const inp = document.getElementById("inp");
+  const text = inp.value.trim();
+  if (!text) return;
+  stopMic(false);
+  autoExtractMemory(text);
+  showMsg(text, "user");
+  history.push({ text, type: "user" });
+  localStorage.setItem("chat_save", JSON.stringify(history));
+  inp.value = "";
+  isThinking = true;
+  statusText.innerText = "⟳ THINKING...";
+
+  const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
+  const chatContext = history.slice(-6).map(m => (m.type==="user"?"স্যার: ":"Andee: ") + m.text).join("\n");
+  const fullText = JARVIS_RULE + "স্মৃতি:\n" + memBlock + "\n\nকথোপকথন:\n" + chatContext;
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText })
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি (কোড " + res.status + "), একটু পর চেষ্টা করুন।"); }
+    if (!res.ok) throw new Error(data.error || data.message || "Server Error " + res.status);
+    let reply = data.reply || data.response || data.text || data.answer || (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || "দুঃখিত স্যার, উত্তর পাইনি।";
+    if (!reply.includes("স্যার")) reply = "স্যার, " + reply;
+    showMsg(reply, "ai");
+    history.push({ text: reply, type: "ai" });
+    localStorage.setItem("chat_save", JSON.stringify(history));
+    isThinking = false;
+    if (voiceEnabled) speakText(reply); else { statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); }
+  } catch (err) {
+    isThinking = false;
     statusText.innerText = "● ANDEE AI ONLINE";
+    showMsg("স্যার, " + err.message, "ai");
   }
+}
 
-  // ✦ মেমোরি মডাল ফাংশন
-  function openMemory() {
-    document.getElementById("memoryInput").value = memory.join("\n");
-    document.getElementById("memoryModal").classList.add("open");
-  }
-
-  function closeMemory() {
-    document.getElementById("memoryModal").classList.remove("open");
-  }
-
-  function saveMemory() {
-    const lines = document.getElementById("memoryInput").value
-      .split("\n")
-      .map(x => x.trim())
-      .filter(Boolean);
-    memory = lines.slice(0, 30);
-    localStorage.setItem("andee_memory", JSON.stringify(memory));
-    closeMemory();
-    statusText.innerText = "● স্মৃতি সেভ হয়েছে স্যার";
-    setTimeout(() => { statusText.innerText = "● ANDEE AI ONLINE"; }, 1600);
-  }
-
-  function clearMemory() {
-    if (confirm("স্যারের সব স্থায়ী স্মৃতি মুছে ফেলবেন?")) {
-      memory = [];
-      localStorage.removeItem("andee_memory");
-      document.getElementById("memoryInput").value = "";
-      statusText.innerText = "● স্মৃতি মুছে ফেলা হয়েছে স্যার";
-      setTimeout(() => { statusText.innerText = "● ANDEE AI ONLINE"; }, 1600);
-    }
-  }
-
-  // স্বয়ংক্রিয়ভাবে স্মৃতি শোনা
-  function autoExtractMemory(text) {
-    const patterns = [
-      /মনে\s*রাখো[:,]?\s*(.+)/i,
-      /remember[:,]?\s*(.+)/i,
-      /আমার\s*নাম\s*(.+)/i,
-      /my\s*name\s*is\s*(.+)/i,
-      /আমি\s*পছন্দ\s*করি\s*(.+)/i,
-      /আমার\s*প্রিয়\s*(.+)/i
-    ];
-
-    for (const pat of patterns) {
-      const m = text.match(pat);
-      if (m && m[1]) {
-        const fact = text.trim();
-        if (!memory.includes(fact)) {
-          memory.push(fact);
-          if (memory.length > 30) memory.shift();
-          localStorage.setItem(
+document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+</script>
+</body>
+</html>
