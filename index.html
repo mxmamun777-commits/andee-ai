@@ -29,7 +29,6 @@
       z-index: 10;
     }
 
-    /* হালকা হলোগ্রাম অ্যাভাটার স্টেজ */
     #avatarStage {
       position: relative;
       flex: 1;
@@ -107,7 +106,6 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
     }
 
-    /* চ্যাট বক্স */
     #chat {
       flex: 1;
       overflow-y: auto;
@@ -219,7 +217,6 @@
   </div>
 </div>
 
-<!-- নীল হলোগ্রাম মেয়ে অ্যাভাটার -->
 <div id="avatarStage">
   <div class="holo-ring"></div>
   <div class="holo-ring inner"></div>
@@ -238,33 +235,20 @@
       </linearGradient>
     </defs>
 
-    <!-- চুলের নীল হলোগ্রাম আভা -->
     <path d="M60 70 C45 105 50 145 65 165 C55 125 68 92 78 72 Z" fill="#38bdf8" opacity="0.55"/>
     <path d="M140 70 C155 105 150 145 135 165 C145 125 132 92 122 72 Z" fill="#38bdf8" opacity="0.55"/>
-
-    <!-- ঘাড় ও শরীর -->
     <path d="M92 114 L108 114 L112 126 L88 126 Z" fill="url(#holoBlue)" opacity="0.85"/>
     <path d="M58 162 C64 132 82 124 100 124 C118 124 136 132 142 162 L148 210 L52 210 Z" fill="url(#holoBody)" stroke="#7dd3fc" stroke-width="1.5"/>
-    <!-- বুকের V চিহ্ন -->
     <path d="M85 140 L100 158 L115 140" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
-
-    <!-- মুখ -->
     <ellipse cx="100" cy="88" rx="26" ry="30" fill="#bae6fd" opacity="0.92"/>
-    <!-- চুলের সামনের অংশ -->
     <path d="M70 80 C74 48 126 48 130 80 C122 64 112 60 100 62 C88 60 78 64 70 80 Z" fill="url(#holoBlue)"/>
-
-    <!-- চোখ -->
     <ellipse cx="89" cy="87" rx="4.5" ry="3.5" fill="#0f172a"/>
     <ellipse cx="111" cy="87" rx="4.5" ry="3.5" fill="#0f172a"/>
     <circle cx="90.5" cy="85.8" r="1.4" fill="#7dd3fc"/>
     <circle cx="112.5" cy="85.8" r="1.4" fill="#7dd3fc"/>
-
-    <!-- ভুরু ও হাসি -->
     <path d="M82 80 Q89 77 95 80" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M105 80 Q111 77 118 80" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M92 98 Q100 104 108 98" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
-
-    <!-- স্ক্যানিং হলোগ্রাম রেখা -->
     <line x1="55" y1="150" x2="145" y2="150" stroke="#7dd3fc" stroke-width="1" opacity="0.45"/>
     <line x1="50" y1="185" x2="150" y2="185" stroke="#7dd3fc" stroke-width="1" opacity="0.35"/>
   </svg>
@@ -286,6 +270,10 @@
 <script>
   const WORKER_URL =
     "https://andee-ai-backend.mxmamun777.workers.dev/chat";
+
+  // ✅ স্থায়ী নির্দেশ: সবসময় ব্যবহারকারীকে "স্যার" বলে ডাকবে
+  const SIR_RULE =
+    "গুরুত্বপূর্ণ স্থায়ী নির্দেশ: তুমি ব্যবহারকারীকে সবসময় ভদ্রভাবে 'স্যার' (Sir) বলে সম্বোধন করবে। প্রতিটি উত্তরের শুরুতে বা কথার মাঝে অবশ্যই 'স্যার' বলে ডাকবে। কখনো নাম ধরে ডাকবে না, শুধু 'স্যার' বলবে।\n\n";
 
   let history =
     JSON.parse(localStorage.getItem("chat_save") || "[]");
@@ -394,7 +382,6 @@
       utterance.voice = selectedVoice;
     }
 
-    // কথা বলার সময় অ্যাভাটার গ্লো করবে
     utterance.onstart = () => {
       document.body.classList.add("speaking");
       statusText.innerText = "✦ SPEAKING...";
@@ -456,7 +443,10 @@
 
     statusText.innerText = "⟳ THINKING...";
 
-    const fullText = history.slice(-6).map(m => m.text).join("\n");
+    // ✅ প্রতিবার SIR_RULE যোগ করে পাঠানো হচ্ছে
+    const fullText =
+      SIR_RULE +
+      history.slice(-6).map(m => m.text).join("\n");
 
     try {
       const res = await fetch(WORKER_URL, {
@@ -484,14 +474,19 @@
         throw new Error(data.error || data.message || "Server Error " + res.status);
       }
 
-      const reply =
+      let reply =
         data.reply ||
         data.response ||
         data.text ||
         data.answer ||
         data.output ||
         (data.candidates && data.candidates[0]?.content?.parts[0]?.text) ||
-        "দুঃখিত, আমি উত্তর খুঁজে পাইনি।";
+        "দুঃখিত স্যার, আমি উত্তর খুঁজে পাইনি।";
+
+      // ✅ বাড়তি নিশ্চয়তা: মডেল যদি 'স্যার' বাদ দেয়, কোড নিজেই যোগ করে দেবে
+      if (!reply.includes("স্যার")) {
+        reply = "স্যার, " + reply;
+      }
 
       showMsg(reply, "ai");
       history.push({ text: reply, type: "ai" });
@@ -505,7 +500,7 @@
 
     } catch (err) {
       statusText.innerText = "● ANDEE AI ONLINE";
-      showMsg("ত্রুটি: " + err.message, "ai");
+      showMsg("স্যার, " + err.message, "ai");
     }
   }
 
