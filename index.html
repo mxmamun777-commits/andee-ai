@@ -145,7 +145,8 @@
     div.className = "msg " + type;
 
     const content = document.createElement("div");
-    content.innerText = text;
+    // ✅ এখানে ** চিহ্নগুলো বাদ দেওয়া হচ্ছে
+    content.innerText = text.replace(/\*\*/g, "");
     div.appendChild(content);
 
     // AI উত্তরের জন্য আবার শোনার বাটন
@@ -333,7 +334,7 @@
         })
       });
 
-      // ✅ নতুন পরিবর্তন: আগে টেক্সট হিসেবে নেওয়া, তারপর JSON পার্স
+      // আগে টেক্সট হিসেবে নেওয়া, তারপর JSON পার্স
       const rawText = await res.text();
       let data;
 
