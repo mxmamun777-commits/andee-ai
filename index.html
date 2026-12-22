@@ -6,57 +6,146 @@
   <title>Andee AI</title>
 
   <style>
+    * { box-sizing: border-box; }
+
     body {
-      background: #0b1120;
+      background: radial-gradient(circle at top, #0f1b33 0%, #070b14 75%);
       color: white;
       font-family: sans-serif;
       display: flex;
       flex-direction: column;
       height: 100dvh;
       margin: 0;
+      overflow: hidden;
     }
 
     .top-bar {
-      background: #111827;
-      padding: 15px;
+      background: rgba(17, 24, 39, 0.85);
+      padding: 12px 15px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      backdrop-filter: blur(8px);
+      z-index: 10;
     }
 
+    /* হালকা হলোগ্রাম অ্যাভাটার স্টেজ */
+    #avatarStage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .holo-glow {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.35) 0%, rgba(37,99,235,0.12) 50%, transparent 75%);
+      filter: blur(18px);
+      animation: pulseGlow 3.2s ease-in-out infinite;
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+
+    body.speaking .holo-glow {
+      transform: scale(1.25);
+      filter: blur(14px) brightness(1.5);
+    }
+
+    .holo-ring {
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(56, 189, 248, 0.55);
+      animation: spinRing 14s linear infinite;
+    }
+
+    .holo-ring.inner {
+      width: 190px;
+      height: 190px;
+      border-style: solid;
+      border-color: rgba(59, 130, 246, 0.35);
+      animation-direction: reverse;
+      animation-duration: 10s;
+    }
+
+    body.speaking .holo-ring {
+      border-color: rgba(125, 211, 252, 0.95);
+      animation-duration: 4s;
+    }
+
+    .holo-avatar {
+      position: relative;
+      width: 185px;
+      height: 210px;
+      z-index: 2;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.65));
+      animation: floatGirl 4s ease-in-out infinite;
+    }
+
+    body.speaking .holo-avatar {
+      animation: floatGirl 1.2s ease-in-out infinite;
+    }
+
+    .status-pill {
+      position: relative;
+      z-index: 3;
+      margin-top: -10px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 12px;
+      border-radius: 99px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    /* চ্যাট বক্স */
     #chat {
       flex: 1;
       overflow-y: auto;
-      padding: 15px;
+      padding: 10px 15px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      z-index: 5;
     }
 
     .msg {
       padding: 12px;
-      border-radius: 12px;
-      max-width: 80%;
+      border-radius: 14px;
+      max-width: 82%;
       line-height: 1.5;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+      font-size: 15px;
     }
 
     .user {
       background: #2563eb;
       align-self: flex-end;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
     }
 
     .ai {
-      background: #1e293b;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.2);
       align-self: flex-start;
     }
 
     .bottom-bar {
       display: flex;
       padding: 10px;
-      background: #111827;
+      background: rgba(17, 24, 39, 0.95);
       gap: 8px;
+      z-index: 10;
     }
 
     input {
@@ -64,10 +153,15 @@
       min-width: 0;
       padding: 12px;
       border-radius: 20px;
-      border: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
       background: #1e293b;
       color: white;
       font-size: 16px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
     }
 
     button {
@@ -85,16 +179,26 @@
       font-size: 12px;
     }
 
-    .stop-btn {
-      background: #475569;
-      font-size: 12px;
-    }
-
     .speak-btn {
       background: #334155;
       padding: 6px 10px;
       margin-top: 7px;
       font-size: 12px;
+    }
+
+    @keyframes floatGirl {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.75; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    @keyframes spinRing {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
   </style>
 </head>
@@ -104,7 +208,7 @@
 <div class="top-bar">
   <b>✦ Andee AI</b>
 
-  <div style="display:flex;gap:5px;">
+  <div style="display:flex;gap:6px;">
     <button class="voice-btn" id="voiceToggle"
       onclick="toggleVoice()">🔊 Voice ON</button>
 
@@ -113,6 +217,59 @@
       মুছুন
     </button>
   </div>
+</div>
+
+<!-- নীল হলোগ্রাম মেয়ে অ্যাভাটার -->
+<div id="avatarStage">
+  <div class="holo-ring"></div>
+  <div class="holo-ring inner"></div>
+  <div class="holo-glow"></div>
+
+  <svg class="holo-avatar" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="holoBlue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#7dd3fc"/>
+        <stop offset="50%" stop-color="#38bdf8"/>
+        <stop offset="100%" stop-color="#2563eb"/>
+      </linearGradient>
+      <linearGradient id="holoBody" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.45"/>
+      </linearGradient>
+    </defs>
+
+    <!-- চুলের নীল হলোগ্রাম আভা -->
+    <path d="M60 70 C45 105 50 145 65 165 C55 125 68 92 78 72 Z" fill="#38bdf8" opacity="0.55"/>
+    <path d="M140 70 C155 105 150 145 135 165 C145 125 132 92 122 72 Z" fill="#38bdf8" opacity="0.55"/>
+
+    <!-- ঘাড় ও শরীর -->
+    <path d="M92 114 L108 114 L112 126 L88 126 Z" fill="url(#holoBlue)" opacity="0.85"/>
+    <path d="M58 162 C64 132 82 124 100 124 C118 124 136 132 142 162 L148 210 L52 210 Z" fill="url(#holoBody)" stroke="#7dd3fc" stroke-width="1.5"/>
+    <!-- বুকের V চিহ্ন -->
+    <path d="M85 140 L100 158 L115 140" fill="none" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- মুখ -->
+    <ellipse cx="100" cy="88" rx="26" ry="30" fill="#bae6fd" opacity="0.92"/>
+    <!-- চুলের সামনের অংশ -->
+    <path d="M70 80 C74 48 126 48 130 80 C122 64 112 60 100 62 C88 60 78 64 70 80 Z" fill="url(#holoBlue)"/>
+
+    <!-- চোখ -->
+    <ellipse cx="89" cy="87" rx="4.5" ry="3.5" fill="#0f172a"/>
+    <ellipse cx="111" cy="87" rx="4.5" ry="3.5" fill="#0f172a"/>
+    <circle cx="90.5" cy="85.8" r="1.4" fill="#7dd3fc"/>
+    <circle cx="112.5" cy="85.8" r="1.4" fill="#7dd3fc"/>
+
+    <!-- ভুরু ও হাসি -->
+    <path d="M82 80 Q89 77 95 80" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M105 80 Q111 77 118 80" fill="none" stroke="#0369a1" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M92 98 Q100 104 108 98" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/>
+
+    <!-- স্ক্যানিং হলোগ্রাম রেখা -->
+    <line x1="55" y1="150" x2="145" y2="150" stroke="#7dd3fc" stroke-width="1" opacity="0.45"/>
+    <line x1="50" y1="185" x2="150" y2="185" stroke="#7dd3fc" stroke-width="1" opacity="0.35"/>
+  </svg>
+
+  <div class="status-pill" id="statusText">● ANDEE AI ONLINE</div>
 </div>
 
 <div id="chat"></div>
@@ -134,10 +291,10 @@
     JSON.parse(localStorage.getItem("chat_save") || "[]");
 
   const chatBox = document.getElementById("chat");
+  const statusText = document.getElementById("statusText");
 
   let voiceEnabled = true;
 
-  // আগের চ্যাট দেখাবে
   history.forEach(m => showMsg(m.text, m.type));
 
   function showMsg(text, type) {
@@ -145,18 +302,14 @@
     div.className = "msg " + type;
 
     const content = document.createElement("div");
-    // ✅ এখানে ** চিহ্নগুলো বাদ দেওয়া হচ্ছে
     content.innerText = text.replace(/\*\*/g, "");
     div.appendChild(content);
 
-    // AI উত্তরের জন্য আবার শোনার বাটন
     if (type === "ai") {
       const btn = document.createElement("button");
       btn.className = "speak-btn";
       btn.innerText = "🔊 আবার শুনুন";
-
       btn.onclick = () => speakText(text);
-
       div.appendChild(btn);
     }
 
@@ -168,41 +321,36 @@
     localStorage.removeItem("chat_save");
     history = [];
     chatBox.innerHTML = "";
-
     window.speechSynthesis.cancel();
+    document.body.classList.remove("speaking");
+    statusText.innerText = "● ANDEE AI ONLINE";
   }
 
-  // Voice ON / OFF
   function toggleVoice() {
     voiceEnabled = !voiceEnabled;
 
     const btn = document.getElementById("voiceToggle");
-
-    btn.innerText = voiceEnabled
-      ? "🔊 Voice ON"
-      : "🔇 Voice OFF";
+    btn.innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
 
     if (!voiceEnabled) {
       window.speechSynthesis.cancel();
+      document.body.classList.remove("speaking");
+      statusText.innerText = "● VOICE OFF";
+    } else {
+      statusText.innerText = "● ANDEE AI ONLINE";
     }
   }
 
-  // Female Voice নির্বাচন
   function chooseVoice(lang) {
     const voices = window.speechSynthesis.getVoices();
-
     if (!voices.length) return null;
 
     let languageVoices;
 
     if (lang === "bn-BD") {
-      languageVoices = voices.filter(v =>
-        v.lang.toLowerCase().startsWith("bn")
-      );
+      languageVoices = voices.filter(v => v.lang.toLowerCase().startsWith("bn"));
     } else {
-      languageVoices = voices.filter(v =>
-        v.lang.toLowerCase().startsWith("en")
-      );
+      languageVoices = voices.filter(v => v.lang.toLowerCase().startsWith("en"));
     }
 
     const femaleNames =
@@ -215,14 +363,10 @@
     );
   }
 
-  // বাংলা অথবা ইংরেজি শনাক্ত
   function detectLanguage(text) {
-    return /[\u0980-\u09FF]/.test(text)
-      ? "bn-BD"
-      : "en-US";
+    return /[\u0980-\u09FF]/.test(text) ? "bn-BD" : "en-US";
   }
 
-  // AI-এর উত্তর মুখে বলা
   function speakText(text) {
     if (!("speechSynthesis" in window)) {
       alert("আপনার ফোনে Text-to-Speech সাপোর্ট নেই");
@@ -238,9 +382,7 @@
       .replace(/https?:\/\/\S+/g, "");
 
     const lang = detectLanguage(cleanText);
-
-    const utterance =
-      new SpeechSynthesisUtterance(cleanText);
+    const utterance = new SpeechSynthesisUtterance(cleanText);
 
     utterance.lang = lang;
     utterance.rate = 0.95;
@@ -248,54 +390,59 @@
     utterance.volume = 1;
 
     const selectedVoice = chooseVoice(lang);
-
     if (selectedVoice) {
       utterance.voice = selectedVoice;
     }
 
+    // কথা বলার সময় অ্যাভাটার গ্লো করবে
+    utterance.onstart = () => {
+      document.body.classList.add("speaking");
+      statusText.innerText = "✦ SPEAKING...";
+    };
+
+    utterance.onend = () => {
+      document.body.classList.remove("speaking");
+      statusText.innerText = "● ANDEE AI ONLINE";
+    };
+
     window.speechSynthesis.speak(utterance);
   }
 
-  // Android-এ Voice লোড
   if ("speechSynthesis" in window) {
     window.speechSynthesis.getVoices();
-
     window.speechSynthesis.onvoiceschanged = () => {
       window.speechSynthesis.getVoices();
     };
   }
 
-  // মাইকে কথা বলা
   function voiceInput() {
-    const Speech =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Speech) {
       alert("আপনার ব্রাউজার Voice Input সাপোর্ট করে না");
       return;
     }
 
     const rec = new Speech();
-
     rec.lang = "bn-BD";
     rec.interimResults = false;
 
-    rec.onresult = (e) => {
-      document.getElementById("inp").value =
-        e.results[0][0].transcript;
+    rec.onstart = () => {
+      statusText.innerText = "🎙 LISTENING...";
+    };
 
+    rec.onresult = (e) => {
+      document.getElementById("inp").value = e.results[0][0].transcript;
       send();
     };
 
     rec.onerror = () => {
+      statusText.innerText = "● ANDEE AI ONLINE";
       alert("মাইক্রোফোনে সমস্যা হয়েছে। আবার চেষ্টা করুন।");
     };
 
     rec.start();
   }
 
-  // AI-এর সঙ্গে কথা বলা
   async function send() {
     const inp = document.getElementById("inp");
     const text = inp.value.trim();
@@ -303,30 +450,18 @@
     if (!text) return;
 
     showMsg(text, "user");
-
-    history.push({
-      text: text,
-      type: "user"
-    });
-
-    localStorage.setItem(
-      "chat_save",
-      JSON.stringify(history)
-    );
-
+    history.push({ text: text, type: "user" });
+    localStorage.setItem("chat_save", JSON.stringify(history));
     inp.value = "";
 
-    const fullText = history
-      .slice(-6)
-      .map(m => m.text)
-      .join("\n");
+    statusText.innerText = "⟳ THINKING...";
+
+    const fullText = history.slice(-6).map(m => m.text).join("\n");
 
     try {
       const res = await fetch(WORKER_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: fullText,
           prompt: fullText,
@@ -334,7 +469,6 @@
         })
       });
 
-      // আগে টেক্সট হিসেবে নেওয়া, তারপর JSON পার্স
       const rawText = await res.text();
       let data;
 
@@ -347,10 +481,7 @@
       }
 
       if (!res.ok) {
-        throw new Error(
-          data.error || data.message ||
-          "Server Error " + res.status
-        );
+        throw new Error(data.error || data.message || "Server Error " + res.status);
       }
 
       const reply =
@@ -359,39 +490,28 @@
         data.text ||
         data.answer ||
         data.output ||
-        (data.candidates &&
-          data.candidates[0]?.content?.parts[0]?.text) ||
+        (data.candidates && data.candidates[0]?.content?.parts[0]?.text) ||
         "দুঃখিত, আমি উত্তর খুঁজে পাইনি।";
 
       showMsg(reply, "ai");
-
-      history.push({
-        text: reply,
-        type: "ai"
-      });
-
-      localStorage.setItem(
-        "chat_save",
-        JSON.stringify(history)
-      );
+      history.push({ text: reply, type: "ai" });
+      localStorage.setItem("chat_save", JSON.stringify(history));
 
       if (voiceEnabled) {
         speakText(reply);
+      } else {
+        statusText.innerText = "● ANDEE AI ONLINE";
       }
 
     } catch (err) {
+      statusText.innerText = "● ANDEE AI ONLINE";
       showMsg("ত্রুটি: " + err.message, "ai");
     }
   }
 
-  // Enter চাপলে Send
-  document.getElementById("inp").addEventListener(
-    "keydown",
-    function(e) {
-      if (e.key === "Enter") send();
-    }
-  );
-
+  document.getElementById("inp").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") send();
+  });
 </script>
 
 </body>
