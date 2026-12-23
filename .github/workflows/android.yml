@@ -33,9 +33,12 @@ jobs:
       - name: Install dependencies
         run: |
           npm install
-          npm install @capacitor/android@^7.4.3 --legacy-peer-deps
+          npm install @capacitor/core@^7.4.3 @capacitor/cli@^7.4.3 @capacitor/android@^7.4.3 --legacy-peer-deps
           npm install @capacitor-community/speech-recognition --legacy-peer-deps
-          npm install @capacitor/local-notifications @capacitor/device @capacitor/app-launcher @capacitor/toast --legacy-peer-deps
+          npm install @capacitor/local-notifications@^7.0.0 --legacy-peer-deps
+          npm install @capacitor/device@^7.0.0 --legacy-peer-deps
+          npm install @capacitor/app-launcher@^7.0.0 --legacy-peer-deps
+          npm install @capacitor/toast@^7.0.0 --legacy-peer-deps
 
       - name: Add Android
         run: npx cap add android
@@ -46,7 +49,13 @@ jobs:
       - name: Add Android permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
+          sed -i 's|<application|<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
+
+      - name: Add Kotlin plugin to root build.gradle
+        run: |
+          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
+            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
+          fi
 
       - name: Build APK
         run: |
