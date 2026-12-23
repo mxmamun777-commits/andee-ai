@@ -48,54 +48,9 @@ jobs:
 
       - name: Add Android permissions and queries
         run: |
-          python3 - <<'EOF'
-          p = 'android/app/src/main/AndroidManifest.xml'
-          s = open(p).read()
-
-          perms = '''    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-'''
-          if 'RECORD_AUDIO' not in s:
-              s = s.replace('<application', perms + '    <application', 1)
-
-          queries = '''    <queries>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="https" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="http" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="vnd.youtube" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="youtube" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="whatsapp" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="googlechrome" />
-        </intent>
-        <package android:name="com.google.android.youtube" />
-        <package android:name="com.whatsapp" />
-        <package android:name="com.android.chrome" />
-    </queries>
-'''
-          if '<queries>' not in s:
-              s = s.replace('</manifest>', queries + '</manifest>', 1)
-
-          open(p, 'w').write(s)
-          EOF
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's|<application|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
+          sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="http" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="vnd.youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="whatsapp" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="googlechrome" />\n        </intent>\n        <package android:name="com.google.android.youtube" />\n        <package android:name="com.whatsapp" />\n        <package android:name="com.android.chrome" />\n    </queries>\n</manifest>|' "$MANIFEST"
 
       - name: Add Kotlin plugin to root build.gradle
         run: |
