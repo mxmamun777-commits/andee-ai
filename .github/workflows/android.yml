@@ -48,26 +48,26 @@ jobs:
 
       - name: Configure Gradle, Maven mirror and Kotlin
         run: |
-          # ১. gradle.properties আগের মান মুছে না ফেলে >> দিয়ে যোগ করা হচ্ছে
+          # ১. gradle.properties আগের মান মুছে না ফেলে যোগ করা হচ্ছে
           grep -q "android.useAndroidX=true" android/gradle.properties || echo "android.useAndroidX=true" >> android/gradle.properties
           grep -q "android.enableJetifier=true" android/gradle.properties || echo "android.enableJetifier=true" >> android/gradle.properties
           echo "org.gradle.caching=true" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
 
-          # ২. Kotlin ভার্সন ফিক্স
+          # ২. Kotlin ভার্সন নিরাপদে ঠিক করা (নতুন লাইনে)
           if [ -f android/variables.gradle ]; then
             if grep -q "kotlin_version" android/variables.gradle; then
-              sed -i "s/kotlin_version = .*/kotlin_version = '2.0.21'/" android/variables.gradle
+              sed -i "s/kotlin_version *= *['\"][^'\"]*['\"]/kotlin_version = '2.0.21'/g" android/variables.gradle
             else
-              echo "ext.kotlin_version = '2.0.21'" >> android/variables.gradle
+              printf "\next.kotlin_version = '2.0.21'\n" >> android/variables.gradle
             fi
           fi
 
-          if ! grep -q "kotlin-gradle-plugin:2.0.21" android/build.gradle; then
-            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
+          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
+            sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
           fi
 
-          # ৩. Maven mirror init script (429 এরর এড়াতে)
+          # ৩. Maven mirror init script (429 এরর এড়াতে)
           cat << 'EOF' > android/maven-mirror.init.gradle
           gradle.beforeProject { project ->
               project.buildscript.repositories {
