@@ -46,25 +46,27 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Configure Maven mirror and cache
+      - name: Configure Maven mirror and clean cache
         run: |
-          # 1. 将 Google 的 Maven Central 镜像添加到 settings.gradle 和 build.gradle
-          cat << 'EOF' > android/gradle.properties
-          org.gradle.caching=true
-          EOF
-          cat << 'EOF' > android/maven-central-mirror.init.gradle
+          echo "org.gradle.caching=true" > android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
+          rm -rf ~/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs
+          cat << 'EOF' > android/maven-mirror.init.gradle
           allprojects {
+              buildscript {
+                  repositories {
+                      maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                      google()
+                      mavenCentral()
+                  }
+              }
               repositories {
                   maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-                  mavenCentral()
                   google()
+                  mavenCentral()
               }
           }
           EOF
-          # 2. 使用 init script 和 Gradle 缓存进行构建
-          echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
-          # 3. 在构建前清理可能损坏的缓存
-          rm -rf ~/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs
 
       - name: Add Android permissions and queries
         run: |
@@ -82,7 +84,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --init-script maven-central-mirror.init.gradle
+          ./gradlew assembleDebug --init-script maven-mirror.init.gradle
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
