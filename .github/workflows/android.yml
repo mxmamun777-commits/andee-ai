@@ -46,22 +46,42 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Configure Maven mirror and clean cache
+      - name: Configure Gradle, Maven mirror and Kotlin
         run: |
-          echo "org.gradle.caching=true" > android/gradle.properties
+          # ১. gradle.properties আগের মান মুছে না ফেলে >> দিয়ে যোগ করা হচ্ছে
+          grep -q "android.useAndroidX=true" android/gradle.properties || echo "android.useAndroidX=true" >> android/gradle.properties
+          grep -q "android.enableJetifier=true" android/gradle.properties || echo "android.enableJetifier=true" >> android/gradle.properties
+          echo "org.gradle.caching=true" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
-          rm -rf ~/.gradle/caches/modules-2/files-2.1/com.google.code.findbugs
+
+          # ২. Kotlin ভার্সন ফিক্স
+          if [ -f android/variables.gradle ]; then
+            if grep -q "kotlin_version" android/variables.gradle; then
+              sed -i "s/kotlin_version = .*/kotlin_version = '2.0.21'/" android/variables.gradle
+            else
+              echo "ext.kotlin_version = '2.0.21'" >> android/variables.gradle
+            fi
+          fi
+
+          if ! grep -q "kotlin-gradle-plugin:2.0.21" android/build.gradle; then
+            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
+          fi
+
+          # ৩. Maven mirror init script (429 এরর এড়াতে)
           cat << 'EOF' > android/maven-mirror.init.gradle
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-                      google()
-                      mavenCentral()
-                  }
+          gradle.beforeProject { project ->
+              project.buildscript.repositories {
+                  maven { url "https://maven.aliyun.com/repository/google" }
+                  maven { url "https://maven.aliyun.com/repository/central" }
+                  maven { url "https://maven.aliyun.com/repository/gradle-plugin" }
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  google()
+                  mavenCentral()
               }
-              repositories {
-                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+              project.repositories {
+                  maven { url "https://maven.aliyun.com/repository/google" }
+                  maven { url "https://maven.aliyun.com/repository/central" }
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
                   google()
                   mavenCentral()
               }
@@ -73,12 +93,6 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's|<application|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
           sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="http" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="vnd.youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="whatsapp" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="googlechrome" />\n        </intent>\n        <package android:name="com.google.android.youtube" />\n        <package android:name="com.whatsapp" />\n        <package android:name="com.android.chrome" />\n    </queries>\n</manifest>|' "$MANIFEST"
-
-      - name: Add Kotlin plugin to root build.gradle
-        run: |
-          if ! grep -q "kotlin-gradle-plugin" android/build.gradle; then
-            sed -i "/classpath 'com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
-          fi
 
       - name: Build APK
         run: |
