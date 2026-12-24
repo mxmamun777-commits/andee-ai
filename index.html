@@ -83,33 +83,41 @@ document.addEventListener('click',()=>{try{hv.muted=false;hv.volume=0.15;hv.play
 <script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
 const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত — বিকেলকে কখনো রাত বলবে না। সময় সংখ্যায় না লিখে কথায় লিখবে, যেমন বিকেল তিনটা আঠারো মিনিট।\n\n";
-const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- যদি স্যার রিমাইন্ডার বা অ্যালার্ম চান, শেষে ট্যাগ দেবে: [ALARM:মিনিটসংখ্যা:বিষয়]\n- যদি ব্যাটারি চেক করতে বলেন, শেষে ট্যাগ দেবে: [ACTION:BATTERY]\n- যদি ইউটিউব/হোয়াটসঅ্যাপ/ক্রোম/টেমু খুলতে বলেন, শেষে ট্যাগ দেবে: [ACTION:OPEN:youtube] বা [ACTION:OPEN:whatsapp] বা [ACTION:OPEN:chrome] বা [ACTION:OPEN:temu]\n- যদি ইউটিউবে কোনো গান/ভিডিও চালাতে বা খুঁজতে বলেন, শেষে ট্যাগ দেবে: [ACTION:YOUTUBE_SEARCH:গান বা ভিডিওর নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে, নাহলে দেবে না।\n\n";
+
+const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- যদি স্যার রিমাইন্ডার বা অ্যালার্ম চান, শেষে ট্যাগ দেবে: [ALARM:মিনিটসংখ্যা:বিষয়]\n- যদি ব্যাটারি চেক করতে বলেন, শেষে ট্যাগ দেবে: [ACTION:BATTERY]\n- যদি ইউটিউব/হোয়াটসঅ্যাপ/ক্রোম/টেমু খুলতে বলেন, শেষে ট্যাগ দেবে: [ACTION:OPEN:youtube] বা [ACTION:OPEN:whatsapp] বা [ACTION:OPEN:chrome] বা [ACTION:OPEN:temu]\n- যদি ইউটিউবে কোনো গান/ভিডিও চালাতে বা খুঁজতে বলেন, শেষে ট্যাগ দেবে: [ACTION:YOUTUBE_SEARCH:গান বা ভিডিওর নাম]\n- একই সঙ্গে একাধিক কাজ বললে প্রতিটির জন্য আলাদা ট্যাগ দেবে।\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে, নাহলে দেবে না।\n\n";
+
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
 let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
 const chatBox = document.getElementById("chat");
 const statusText = document.getElementById("statusText");
 const micBtn = document.getElementById("micBtn");
 const langBtn = document.getElementById("langBtn");
+
 let voiceEnabled = true, handsFreeEnabled = true;
 let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0, currentRec = null;
 let currentAudio = null, speakSession = 0;
+
 const LANG_MODES = [
   { code: "bn-BD", label: "🌐 বাংলা", prefix: "bn" },
   { code: "en-IN", label: "🌐 English", prefix: "en" },
   { code: "hi-IN", label: "🌐 हिंदी", prefix: "hi" }
 ];
 let langIndex = 0;
+
 function cycleLang() {
   langIndex = (langIndex + 1) % LANG_MODES.length;
   langBtn.innerText = LANG_MODES[langIndex].label;
   if (!isSpeaking && !isThinking) statusText.innerText = "● MIC: " + LANG_MODES[langIndex].label.replace("🌐 ","");
 }
+
 function getLangInfo(text) {
   if (/[\u0980-\u09FF]/.test(text)) return { tts: "bn", stt: "bn-BD", prefix: "bn" };
   if (/[\u0900-\u097F]/.test(text)) return { tts: "hi", stt: "hi-IN", prefix: "hi" };
   return { tts: "en", stt: "en-IN", prefix: "en" };
 }
+
 history.forEach(m => showMsg(m.text, m.type));
+
 function formatLinks(raw) {
   let t = raw.replace(/\*\*/g,"").replace(/`/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   t = t.replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -120,6 +128,7 @@ function formatLinks(raw) {
   });
   return t;
 }
+
 function showMsg(text, type) {
   const div = document.createElement("div");
   div.className = "msg " + type;
@@ -136,6 +145,7 @@ function showMsg(text, type) {
   chatBox.appendChild(div);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
+
 function clearChat() {
   localStorage.removeItem("chat_save");
   history = [];
@@ -144,6 +154,7 @@ function clearChat() {
   stopSpeaking();
   statusText.innerText = "● ANDEE AI ONLINE";
 }
+
 function openMemory(){ document.getElementById("memoryInput").value = memory.join("\n"); document.getElementById("memoryModal").classList.add("open"); }
 function closeMemory(){ document.getElementById("memoryModal").classList.remove("open"); }
 function saveMemory(){
@@ -158,6 +169,7 @@ function clearMemory(){
     document.getElementById("memoryInput").value = "";
   }
 }
+
 function autoExtractMemory(text) {
   const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /याद\s*रखो[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i, /मेरा\s*नाम\s*(.+)/i];
   for (const p of pats) {
@@ -171,11 +183,13 @@ function autoExtractMemory(text) {
     }
   }
 }
+
 function toggleVoice() {
   voiceEnabled = !voiceEnabled;
   document.getElementById("voiceToggle").innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
   if (!voiceEnabled) stopSpeaking();
 }
+
 function toggleHF() {
   handsFreeEnabled = !handsFreeEnabled;
   userStopped = !handsFreeEnabled;
@@ -184,6 +198,7 @@ function toggleHF() {
   b.classList.toggle("off", !handsFreeEnabled);
   if (!handsFreeEnabled) stopMic(false);
 }
+
 function stopSpeaking() {
   speakSession++;
   if (currentAudio) {
@@ -196,6 +211,7 @@ function stopSpeaking() {
   document.body.classList.remove("speaking");
   statusText.innerText = voiceEnabled ? "● ANDEE AI ONLINE" : "● VOICE OFF";
 }
+
 function dedupeReply(raw) {
   let r = raw.replace(/\*\*/g, "").replace(/`/g, "").trim();
   r = r.replace(/(^|[\s,।])সর(?=[,\s।]|$)/g, "$1স্যার");
@@ -213,9 +229,11 @@ function dedupeReply(raw) {
   r = r.replace(/\b(\S+(?:\s+\S+){0,2})(?:,\s*\1)+\b/gi, "$1");
   return r.replace(/\s+/g, " ").trim();
 }
+
 function cleanForTTS(t) {
   return t.replace(/[০-৯]/g,d=>"0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]).replace(/https?:\/\/\S+/g, "লিংক").replace(/[*#_`~>]/g, "").replace(/[•\-–—]/g, " ").replace(/\n+/g, "। ").replace(/\s+/g, " ").trim();
 }
+
 function splitText(text, maxLen = 110) {
   const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
   const chunks = [];
@@ -239,6 +257,7 @@ function splitText(text, maxLen = 110) {
   if (cur) chunks.push(cur);
   return chunks;
 }
+
 function chooseBestVoice(prefix) {
   const vs = window.speechSynthesis.getVoices() || [];
   if (!vs.length) return null;
@@ -263,6 +282,7 @@ function chooseBestVoice(prefix) {
   cands.sort((a, b) => score(b) - score(a));
   return cands[0];
 }
+
 function fallbackWebSpeech(text, onDone) {
   if (!("speechSynthesis" in window)) { onDone(); return; }
   window.speechSynthesis.cancel();
@@ -278,6 +298,7 @@ function fallbackWebSpeech(text, onDone) {
   u.onerror = onDone;
   window.speechSynthesis.speak(u);
 }
+
 function speakText(text) {
   if (!voiceEnabled) { onReplyFinished(); return; }
   stopSpeaking();
@@ -295,6 +316,7 @@ function speakText(text) {
     if (session !== speakSession) return;
     if (idx >= chunks.length) {
       isSpeaking = false;
+      try{hv.volume=0.15;}catch(e){}
       document.body.classList.remove("speaking");
       statusText.innerText = "● ANDEE AI ONLINE";
       onReplyFinished();
@@ -314,6 +336,7 @@ function speakText(text) {
       fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
         if (session !== speakSession) return;
         isSpeaking = false;
+        try{hv.volume=0.15;}catch(e){}
         document.body.classList.remove("speaking");
         statusText.innerText = "● ANDEE AI ONLINE";
         onReplyFinished();
@@ -325,17 +348,21 @@ function speakText(text) {
   }
   playNext();
 }
+
 function clearChatBubbles(){
   document.querySelectorAll('#chat .msg').forEach(el=>{el.style.opacity='0';setTimeout(()=>el.remove(),850);});
 }
+
 function onReplyFinished() {
   setTimeout(clearChatBubbles, 1200);
   if (handsFreeEnabled && !userStopped && !isThinking) setTimeout(() => voiceInput(true), 750);
 }
+
 function toggleMic() {
   if (isListening) { stopMic(true); return; }
   userStopped = false; noSpeechCount = 0; voiceInput(false);
 }
+
 function stopMic(mark) {
   if (mark) userStopped = true;
   if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) {
@@ -344,6 +371,7 @@ function stopMic(mark) {
   if (currentRec) { currentRec._manual = true; try { currentRec.abort(); } catch(e){} }
   isListening = false; micBtn.classList.remove("mic-listening");
 }
+
 async function voiceInput(auto = false) {
   if (auto && (!handsFreeEnabled || userStopped)) return;
   if (isListening || isThinking || isSpeaking) return;
@@ -390,6 +418,7 @@ async function voiceInput(auto = false) {
   r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); };
   try { r.start(); } catch(e){}
 }
+
 async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
   if (!AL) {
@@ -411,9 +440,12 @@ async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
   }
   return false;
 }
+
 async function handlePhoneActions(rawReply) {
   let reply = rawReply;
   const extras = [];
+
+  // ১. অ্যালার্ম / রিমাইন্ডার [ALARM:মিনিট:বিষয়]
   const alarmMatch = reply.match(/\[ALARM:(\d+):([^\]]+)\]/i);
   if (alarmMatch) {
     const minutes = parseInt(alarmMatch[1], 10);
@@ -424,11 +456,22 @@ async function handlePhoneActions(rawReply) {
       if (LN && minutes > 0) {
         const perm = await LN.checkPermissions();
         if (perm.display !== "granted") await LN.requestPermissions();
-        await LN.schedule({ notifications: [{ id: Math.floor(Date.now() % 100000), title: "⏰ Andee AI রিমাইন্ডার", body: msg, schedule: { at: new Date(Date.now() + minutes * 60000), allowWhileIdle: true } }] });
-        extras.push(`⏰ ${minutes} মিনিট পর রিমাইন্ডার সেট করা হয়েছে: ${msg}`);
+        await LN.schedule({
+          notifications: [{
+            id: Math.floor(Date.now() % 100000),
+            title: "⏰ Andee AI রিমাইন্ডার",
+            body: msg,
+            schedule: { at: new Date(Date.now() + minutes * 60000), allowWhileIdle: true }
+          }]
+        });
+        extras.push(`⏰ ${minutes} মিনিট পর রিমাইন্ডার: ${msg}`);
       }
-    } catch (e) { extras.push("রিমাইন্ডার সেট করা যায়নি: " + (e.message || e)); }
+    } catch (e) {
+      extras.push("রিমাইন্ডার সেট করা যায়নি: " + (e.message || e));
+    }
   }
+
+  // ২. ব্যাটারি [ACTION:BATTERY]
   if (reply.includes("[ACTION:BATTERY]")) {
     reply = reply.replace("[ACTION:BATTERY]", "").trim();
     try {
@@ -437,65 +480,94 @@ async function handlePhoneActions(rawReply) {
         const info = await Dev.getBatteryInfo();
         const pct = Math.round((info.batteryLevel || 0) * 100);
         extras.push(`🔋 ব্যাটারি: ${pct}% (${info.isCharging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
-      } else if (navigator.getBattery) {
-        const b = await navigator.getBattery();
-        extras.push(`🔋 ব্যাটারি: ${Math.round(b.level * 100)}% (${b.charging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
       }
     } catch (e) {}
   }
-  const ytSearch = reply.match(/\[ACTION:YOUTUBE_SEARCH:([^\]]+)\]/i);
-  if (ytSearch) {
-    const query = ytSearch[1].trim();
-    reply = reply.replace(ytSearch[0], "").trim();
-    const enc = encodeURIComponent(query);
-    const ok = await openFirstUrl([`vnd.youtube://results?search_query=${enc}`, `https://www.youtube.com/results?search_query=${enc}`], `https://www.youtube.com/results?search_query=${enc}`);
-    extras.push(ok ? `✅ ইউটিউবে "${query}" খোঁজা হয়েছে` : `⚠️ ইউটিউব খোলা যায়নি`);
+
+  // ৩. ইউটিউবে গান/ভিডিও খোঁজা [ACTION:YOUTUBE_SEARCH:কিউরি]
+  const ytMatch = reply.match(/\[ACTION:YOUTUBE_SEARCH:([^\]]+)\]/i);
+  if (ytMatch) {
+    const q = ytMatch[1].trim();
+    reply = reply.replace(ytMatch[0], "").trim();
+    const enc = encodeURIComponent(q);
+    const ok = await openFirstUrl(
+      [`vnd.youtube://results?search_query=${enc}`, `https://www.youtube.com/results?search_query=${enc}`],
+      `https://www.youtube.com/results?search_query=${enc}`
+    );
+    extras.push(ok ? `🎵 ইউটিউবে "${q}" খোঁজা হয়েছে` : `⚠️ ইউটিউব খোলা যায়নি`);
   }
+
+  // ৪. অ্যাপ ওপেন [ACTION:OPEN:appname] (youtube/whatsapp/chrome/temu)
   const openMatch = reply.match(/\[ACTION:OPEN:([^\]]+)\]/i);
   if (openMatch) {
     const app = openMatch[1].trim().toLowerCase();
     reply = reply.replace(openMatch[0], "").trim();
-    let urls = [], fallback = "https://www.google.com";
-    if (app === "youtube") { urls = ["vnd.youtube://", "youtube://", "https://www.youtube.com"]; fallback = "https://www.youtube.com"; }
-    else if (app === "whatsapp") { urls = ["whatsapp://send", "whatsapp://", "https://wa.me/"]; fallback = "https://wa.me/"; }
-    else if (app === "chrome") { urls = ["googlechrome://", "https://www.google.com"]; fallback = "https://www.google.com"; }
-    else if (app === "temu") { urls = ["temu://", "intent://#Intent;package=com.einnovation.temu;scheme=temu;end", "https://www.temu.com"]; fallback = "https://www.temu.com"; }
-    const ok = await openFirstUrl(urls, fallback);
+    let urls = [], fb = "https://www.google.com";
+
+    if (app === "youtube") {
+      urls = ["vnd.youtube://", "https://www.youtube.com"]; fb = "https://www.youtube.com";
+    } else if (app === "whatsapp") {
+      urls = ["whatsapp://", "https://api.whatsapp.com/send"]; fb = "https://api.whatsapp.com/send";
+    } else if (app === "chrome") {
+      urls = ["googlechrome://", "https://www.google.com"]; fb = "https://www.google.com";
+    } else if (app === "temu") {
+      urls = ["temu://", "https://www.temu.com"]; fb = "https://www.temu.com";
+    }
+
+    const ok = await openFirstUrl(urls, fb);
     extras.push(ok ? `✅ ${app} খোলার চেষ্টা করা হয়েছে` : `⚠️ ${app} খোলা যায়নি`);
   }
-  return { reply: reply.trim(), extras };
+
+  const finalReply = reply.trim();
+  const extraText = extras.length ? "\n\n" + extras.join("\n") : "";
+  return { reply: finalReply + extraText };
 }
+
 async function send() {
   const inp = document.getElementById("inp");
   const text = inp.value.trim();
   if (!text) return;
   stopMic(false);
   autoExtractMemory(text);
+
   showMsg(text, "user");
   history.push({ text, type: "user" });
   localStorage.setItem("chat_save", JSON.stringify(history));
   inp.value = "";
   isThinking = true;
   statusText.innerText = "⟳ THINKING...";
+
   const now = new Date();
-  const realTime = now.toLocaleString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", hour12: true });
+  const realTime = now.toLocaleString("bn-BD", {
+    weekday: "long", year: "numeric", month: "long",
+    day: "numeric", hour: "numeric", minute: "numeric", hour12: true
+  });
+
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
-  const chatContext = history.slice(-4).map(m => (m.type==="user"?"User: ":"Andee: ") + m.text).join("\n");
+  const chatContext = history.slice(-5).map(m => (m.type==="user"?"User: ":"Andee: ") + m.text).join("\n");
   const fullText = JARVIS_RULE + ACTION_RULE + "বর্তমান তারিখ ও সময়: " + realTime + "\nস্মৃতি:\n" + memBlock + "\n\nকথোপকথন:\n" + chatContext;
+
   try {
-    const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText }) });
+    const res = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText })
+    });
     const raw = await res.text();
     let data;
     try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি (কোড " + res.status + "), একটু পর চেষ্টা করুন।"); }
     if (!res.ok) throw new Error(data.error || data.message || "Server Error " + res.status);
+
     let reply = data.reply || data.response || data.text || data.answer || (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || "দুঃখিত, আমি উত্তর পাইনি।";
+
     const actionResult = await handlePhoneActions(reply);
     let finalReply = dedupeReply(actionResult.reply);
-    if (actionResult.extras.length) finalReply = (finalReply ? finalReply + "\n\n" : "") + actionResult.extras.join("\n");
+
     showMsg(finalReply, "ai");
     history.push({ text: finalReply, type: "ai" });
     localStorage.setItem("chat_save", JSON.stringify(history));
     isThinking = false;
+
     if (voiceEnabled) speakText(finalReply);
     else { statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); }
   } catch (err) {
@@ -504,6 +576,7 @@ async function send() {
     showMsg("ত্রুটি: " + err.message, "ai");
   }
 }
+
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 </script>
 </body>
