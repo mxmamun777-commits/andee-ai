@@ -39,6 +39,7 @@ jobs:
           npm install @capacitor/device@^7.0.0 --legacy-peer-deps
           npm install @capacitor/app-launcher@^7.0.0 --legacy-peer-deps
           npm install @capacitor/toast@^7.0.0 --legacy-peer-deps
+          npm install @capacitor/camera@^7.0.0 --legacy-peer-deps
 
       - name: Add Android
         run: npx cap add android
@@ -48,13 +49,11 @@ jobs:
 
       - name: Configure Gradle, Maven mirror and Kotlin
         run: |
-          # ১. gradle.properties আগের মান মুছে না ফেলে যোগ করা হচ্ছে
           grep -q "android.useAndroidX=true" android/gradle.properties || echo "android.useAndroidX=true" >> android/gradle.properties
           grep -q "android.enableJetifier=true" android/gradle.properties || echo "android.enableJetifier=true" >> android/gradle.properties
           echo "org.gradle.caching=true" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8" >> android/gradle.properties
 
-          # ২. Kotlin ভার্সন নিরাপদে ঠিক করা (নতুন লাইনে)
           if [ -f android/variables.gradle ]; then
             if grep -q "kotlin_version" android/variables.gradle; then
               sed -i "s/kotlin_version *= *['\"][^'\"]*['\"]/kotlin_version = '2.0.21'/g" android/variables.gradle
@@ -67,7 +66,6 @@ jobs:
             sed -i "/com.android.tools.build:gradle/a\        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" android/build.gradle
           fi
 
-          # ৩. Maven mirror init script (429 এরর এড়াতে)
           cat << 'EOF' > android/maven-mirror.init.gradle
           gradle.beforeProject { project ->
               project.buildscript.repositories {
@@ -91,8 +89,9 @@ jobs:
       - name: Add Android permissions and queries
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|<application|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <application|' "$MANIFEST"
-          sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="http" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="vnd.youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="whatsapp" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="googlechrome" />\n        </intent>\n        <package android:name="com.google.android.youtube" />\n        <package android:name="com.whatsapp" />\n        <package android:name="com.android.chrome" />\n    </queries>\n</manifest>|' "$MANIFEST"
+          sed -i 's|<application|    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <application|' "$MANIFEST"
+
+          sed -i 's|</manifest>|    <queries>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="https" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="http" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="vnd.youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="youtube" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="whatsapp" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="googlechrome" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="tel" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="sms" />\n        </intent>\n        <intent>\n            <action android:name="android.intent.action.VIEW" />\n            <data android:scheme="geo" />\n        </intent>\n        <package android:name="com.google.android.youtube" />\n        <package android:name="com.whatsapp" />\n        <package android:name="com.android.chrome" />\n    </queries>\n</manifest>|' "$MANIFEST"
 
       - name: Build APK
         run: |
