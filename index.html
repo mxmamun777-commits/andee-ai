@@ -43,6 +43,16 @@ button{padding:10px 14px;border-radius:999px;border:none;background:#0284c7;colo
 @keyframes corePulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
 body.speaking #panelCore{animation-duration:.7s;box-shadow:0 0 70px rgba(0,220,255,1),inset 0 0 60px rgba(0,220,255,.8)}
 
+
+#panelClock{top:64px;left:10px;font-size:20px;font-weight:bold;color:#fff}
+#panelBattery{top:64px;right:10px;font-size:18px;font-weight:bold;color:#fff}
+#panelWeather{top:150px;right:10px}
+#panelSide{top:150px;left:10px;line-height:1.7}
+#panelCore{width:230px;height:230px;flex-direction:column;gap:6px}
+#wave{display:flex;gap:3px;align-items:center;height:36px}
+#wave i{width:3px;background:#22d3ee;border-radius:2px;animation:wave 1s infinite ease-in-out}
+@keyframes wave{0%,100%{height:8px}50%{height:34px}}
+
 @keyframes pulse{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
 </style>
 </head>
@@ -59,13 +69,15 @@ body.speaking #panelCore{animation-duration:.7s;box-shadow:0 0 70px rgba(0,220,2
 </div>
 
 <div id="avatarStage">
-  <video id="hologramVideo" src="Andee AI অ্যানিমেশন.mp4" autoplay muted loop playsinline></video>
+  <video id="hologramVideo" style="display:none"></video>
   <div class="status-pill" id="statusText">● ANDEE AI ONLINE</div>
 </div>
 
 <div class="jarvis-panel" id="panelClock">--:--</div>
 <div class="jarvis-panel" id="panelBattery">🔋 --%</div>
-<div id="panelCore">ANDEE</div>
+<div class="jarvis-panel" id="panelWeather">🌤️ Doha<br><b id="temp">--°C</b></div>
+<div class="jarvis-panel" id="panelSide">CORE 98%<br>VOICE ● ACTIVE<br>NEURAL v4.2</div>
+<div id="panelCore"><div>ANDEE AI</div><div id="wave"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.8s"></i></div><small>SYSTEM ONLINE</small></div>
 <div id="chat"></div>
 
 <div class="bottom-bar">
@@ -589,6 +601,9 @@ async function send() {
 
 setInterval(()=>{const d=new Date();document.getElementById('panelClock').innerText=d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',second:'2-digit'})+"\n"+d.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});},1000);
 if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>document.getElementById('panelBattery').innerText="🔋 "+Math.round(b.level*100)+"%"+(b.charging?" ⚡":"");up();b.onlevelchange=up;b.onchargingchange=up;});
+
+
+fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m").then(r=>r.json()).then(d=>{document.getElementById('temp').innerText=Math.round(d.current.temperature_2m)+"°C";}).catch(()=>{});
 
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 </script>
