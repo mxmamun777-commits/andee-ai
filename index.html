@@ -34,6 +34,15 @@ button{padding:10px 14px;border-radius:999px;border:none;background:#0284c7;colo
 .mem-card h3{margin:0 0 8px;color:#7dd3fc;font-size:16px}
 .mem-card textarea{width:100%;height:130px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px}
 .mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* 🛰️ JARVIS প্যানেল */
+.jarvis-panel{position:fixed;z-index:3;background:rgba(0,20,40,.45);border:1px solid rgba(0,200,255,.5);border-radius:12px;padding:8px 10px;font-size:12px;color:#a5f3fc;backdrop-filter:blur(6px);box-shadow:0 0 14px rgba(0,180,255,.35)}
+#panelClock{top:64px;left:10px}
+#panelBattery{top:64px;right:10px;text-align:right}
+#panelCore{top:38%;left:50%;transform:translate(-50%,-50%);width:190px;height:190px;border-radius:50%;border:2px solid rgba(0,220,255,.8);box-shadow:0 0 40px rgba(0,180,255,.7),inset 0 0 40px rgba(0,180,255,.5);display:flex;align-items:center;justify-content:center;font-weight:bold;letter-spacing:3px;color:#cffafe;animation:corePulse 2.4s infinite;pointer-events:none}
+@keyframes corePulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+body.speaking #panelCore{animation-duration:.7s;box-shadow:0 0 70px rgba(0,220,255,1),inset 0 0 60px rgba(0,220,255,.8)}
+
 @keyframes pulse{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
 </style>
 </head>
@@ -54,6 +63,9 @@ button{padding:10px 14px;border-radius:999px;border:none;background:#0284c7;colo
   <div class="status-pill" id="statusText">● ANDEE AI ONLINE</div>
 </div>
 
+<div class="jarvis-panel" id="panelClock">--:--</div>
+<div class="jarvis-panel" id="panelBattery">🔋 --%</div>
+<div id="panelCore">ANDEE</div>
 <div id="chat"></div>
 
 <div class="bottom-bar">
@@ -574,6 +586,10 @@ async function send() {
     showMsg("ত্রুটি: " + err.message, "ai");
   }
 }
+
+setInterval(()=>{const d=new Date();document.getElementById('panelClock').innerText=d.toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit',second:'2-digit'})+"\n"+d.toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});},1000);
+if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>document.getElementById('panelBattery').innerText="🔋 "+Math.round(b.level*100)+"%"+(b.charging?" ⚡":"");up();b.onlevelchange=up;b.onchargingchange=up;});
+
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 </script>
 </body>
