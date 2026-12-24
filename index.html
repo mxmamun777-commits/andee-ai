@@ -295,6 +295,7 @@ function speakText(text) {
     if (session !== speakSession) return;
     if (idx >= chunks.length) {
       isSpeaking = false;
+      try{hv.pause();}catch(e){}
       document.body.classList.remove("speaking");
       statusText.innerText = "● ANDEE AI ONLINE";
       onReplyFinished();
@@ -314,6 +315,7 @@ function speakText(text) {
       fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
         if (session !== speakSession) return;
         isSpeaking = false;
+        try{hv.pause();}catch(e){}
         document.body.classList.remove("speaking");
         statusText.innerText = "● ANDEE AI ONLINE";
         onReplyFinished();
