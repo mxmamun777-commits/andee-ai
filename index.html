@@ -78,11 +78,11 @@ button{padding:10px 14px;border-radius:999px;border:none;background:#0284c7;colo
 <script>
 // স্ক্রিনে একবার ট্যাপ করলে হলোগ্রাম ভিডিওর আওয়াজ চালু হবে
 const hv=document.getElementById('hologramVideo');
-document.addEventListener('click',()=>{try{hv.muted=false;hv.play();}catch(e){}},{once:true});
+document.addEventListener('click',()=>{try{hv.muted=false;hv.volume=0.15;hv.play();}catch(e){}},{once:true});
 </script>
 <script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
-const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে।\n\n";
+const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত — বিকেলকে কখনো রাত বলবে না। সময় সংখ্যায় না লিখে কথায় লিখবে, যেমন বিকেল তিনটা আঠারো মিনিট।\n\n";
 const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- যদি স্যার রিমাইন্ডার বা অ্যালার্ম চান, শেষে ট্যাগ দেবে: [ALARM:মিনিটসংখ্যা:বিষয়]\n- যদি ব্যাটারি চেক করতে বলেন, শেষে ট্যাগ দেবে: [ACTION:BATTERY]\n- যদি ইউটিউব/হোয়াটসঅ্যাপ/ক্রোম/টেমু খুলতে বলেন, শেষে ট্যাগ দেবে: [ACTION:OPEN:youtube] বা [ACTION:OPEN:whatsapp] বা [ACTION:OPEN:chrome] বা [ACTION:OPEN:temu]\n- যদি ইউটিউবে কোনো গান/ভিডিও চালাতে বা খুঁজতে বলেন, শেষে ট্যাগ দেবে: [ACTION:YOUTUBE_SEARCH:গান বা ভিডিওর নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে, নাহলে দেবে না।\n\n";
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
 let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
@@ -192,6 +192,7 @@ function stopSpeaking() {
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   isSpeaking = false;
+  try{hv.volume=0.15;}catch(e){}
   document.body.classList.remove("speaking");
   statusText.innerText = voiceEnabled ? "● ANDEE AI ONLINE" : "● VOICE OFF";
 }
@@ -213,7 +214,7 @@ function dedupeReply(raw) {
   return r.replace(/\s+/g, " ").trim();
 }
 function cleanForTTS(t) {
-  return t.replace(/https?:\/\/\S+/g, "লিংক").replace(/[*#_`~>]/g, "").replace(/[•\-–—]/g, " ").replace(/\n+/g, "। ").replace(/\s+/g, " ").trim();
+  return t.replace(/[০-৯]/g,d=>"0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]).replace(/https?:\/\/\S+/g, "লিংক").replace(/[*#_`~>]/g, "").replace(/[•\-–—]/g, " ").replace(/\n+/g, "। ").replace(/\s+/g, " ").trim();
 }
 function splitText(text, maxLen = 110) {
   const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
@@ -286,6 +287,7 @@ function speakText(text) {
   const info = getLangInfo(clean);
   const chunks = splitText(clean, 110);
   isSpeaking = true;
+  try{hv.volume=0.03;}catch(e){}
   document.body.classList.add("speaking");
   statusText.innerText = "✦ SPEAKING...";
   let idx = 0;
