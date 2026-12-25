@@ -1,801 +1,961 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANDEE AI | Personal Assistant</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ANDEE AI — HUD</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-
 :root{
- --cyan:#00d9ff;
- --blue:#087bff;
- --purple:#a855f7;
- --bg:#030817;
- --panel:#08152e;
- --white:#eaf6ff;
+  --cyan:#38bdf8;
+  --blue:#0284c7;
+  --purple:#a855f7;
+  --green:#22c55e;
+  --panel:rgba(8,20,44,.78);
+  --border:rgba(56,189,248,.35);
+  --text:#e0f2fe;
+  --muted:#7dd3fc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{
+  height:100%;overflow:hidden;background:#020612;color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 42%,rgba(14,165,233,.20),transparent 56%),
+    radial-gradient(circle at 15% 80%,rgba(168,85,247,.16),transparent 50%),
+    linear-gradient(180deg,#040b1e 0%,#02050e 100%);
 }
 
-body{
- background:var(--bg);
- color:var(--white);
- font-family:Arial,sans-serif;
- min-height:100vh;
- padding:12px;
- padding-bottom:90px;
- overflow-x:hidden;
+#app{
+  position:relative;z-index:2;display:flex;flex-direction:column;
+  height:100dvh;padding:8px 10px 6px;gap:6px;
 }
 
-.container{
- max-width:1200px;
- margin:auto;
-}
-
-/* HEADER */
-
-.header{
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- flex-wrap:wrap;
- padding:15px;
- border:1px solid #087bff;
- border-radius:18px;
- background:linear-gradient(120deg,#101c43,#080d22);
- box-shadow:0 0 20px #006aff44;
-}
-
-.brand{
- display:flex;
- align-items:center;
- gap:12px;
-}
-
+/* ================= টপ হেডার ================= */
+.hdr{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:9px}
 .logo{
- width:60px;
- height:60px;
- border:2px solid var(--cyan);
- border-radius:15px;
- display:grid;
- place-items:center;
- font-size:35px;
- color:var(--cyan);
- text-shadow:0 0 15px var(--cyan);
- box-shadow:0 0 18px #008cff77;
+  width:36px;height:36px;border-radius:50%;border:1.5px solid var(--cyan);
+  background:rgba(14,165,233,.14);display:grid;place-items:center;
+  color:var(--cyan);font-weight:900;font-size:18px;
+  box-shadow:0 0 14px rgba(56,189,248,.55);
+}
+.brand h1{font-size:15px;letter-spacing:2px;font-weight:800;color:#fff}
+.brand span{display:block;font-size:8px;letter-spacing:1.4px;color:var(--muted)}
+.hdr-btns{display:flex;gap:6px}
+.icon-btn{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--border);
+  background:rgba(10,24,52,.75);color:var(--muted);font-size:15px;
+  display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 0 10px rgba(56,189,248,.22);
 }
 
-.brand h1{
- font-size:30px;
- font-weight:900;
- letter-spacing:2px;
+/* ================= উপরের ৩ কার্ড ================= */
+.top-cards{display:grid;grid-template-columns:1.2fr .9fr 1.1fr;gap:6px}
+.card{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:7px 9px;backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 14px rgba(56,189,248,.12),0 0 14px rgba(2,132,199,.18);
+}
+.time-big{font-size:22px;font-weight:800;line-height:1;color:#fff}
+.time-big small{font-size:9px;color:var(--muted);font-weight:600}
+.date-txt{font-size:10px;color:#bae6fd;margin-top:2px}
+.loc-txt{font-size:8.5px;color:var(--muted);margin-top:1px}
+
+.batt-card{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.batt-ring{
+  width:52px;height:52px;border-radius:50%;position:relative;
+  display:grid;place-items:center;
+  background:conic-gradient(var(--cyan) var(--pct,82%),rgba(56,189,248,.15) 0);
+  box-shadow:0 0 14px rgba(56,189,248,.4);
+}
+.batt-ring::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#061329}
+.batt-ring b{position:relative;z-index:1;font-size:12px;color:#fff}
+.batt-sub{font-size:8px;color:var(--muted);margin-top:2px}
+
+.wx-top{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.wx-main{display:flex;align-items:center;gap:5px;margin-top:1px}
+.wx-temp{font-size:19px;font-weight:800;color:#fff;line-height:1}
+.wx-desc{font-size:8.5px;color:#bae6fd}
+.wx-days{display:flex;justify-content:space-between;margin-top:4px;font-size:8px;color:var(--muted);text-align:center}
+
+/* ================= মাঝের মূল স্টেজ ================= */
+.stage{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:52px 1fr 52px;gap:6px;align-items:stretch;
 }
 
-.brand h1 span{color:var(--cyan)}
-
-.sub{
- font-size:12px;
- color:#9bc5e9;
- margin-top:5px;
+/* সাইড প্যানেল */
+.side-panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  padding:8px 4px;display:flex;flex-direction:column;justify-content:space-around;
+  align-items:center;backdrop-filter:blur(8px);
+  box-shadow:inset 0 0 12px rgba(56,189,248,.12);
 }
+.stat{text-align:center;font-size:7.5px;color:var(--muted);line-height:1.25;width:100%}
+.stat i{font-style:normal;font-size:13px;display:block;margin-bottom:2px}
+.stat b{display:block;font-size:9.5px;color:#fff}
+.stat .bar{height:3px;border-radius:99px;background:rgba(56,189,248,.18);margin:3px 4px 0;overflow:hidden}
+.stat .bar span{display:block;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8)}
 
-.status{
- color:#00ffad;
- font-size:12px;
+/* কেন্দ্রের হলোগ্রাম এরিয়া */
+.center-stage{
+  position:relative;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(56,189,248,.28);
+  background:radial-gradient(circle at 50% 45%,rgba(14,165,233,.18),rgba(3,9,24,.85) 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
+#holoCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
 
-/* TOP WIDGETS */
-
-.widgets{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- margin-top:12px;
+.ring-wrap{
+  position:relative;z-index:2;width:min(54vw,205px);height:min(54vw,205px);
+  border-radius:50%;display:grid;place-items:center;pointer-events:none;
 }
-
-.widget{
- background:linear-gradient(140deg,#102449,#080f25);
- border:1px solid #087bff;
- border-radius:15px;
- text-align:center;
- padding:13px 5px;
- box-shadow:0 0 15px #007bff22;
+.ring-outer{
+  position:absolute;inset:0;border-radius:50%;
+  border:1.5px solid rgba(56,189,248,.5);
+  box-shadow:0 0 22px rgba(56,189,248,.35),inset 0 0 22px rgba(56,189,248,.25);
+  animation:spin 18s linear infinite;
 }
-
-.widget b{
- color:white;
- font-size:19px;
+.ring-outer::before,.ring-outer::after{
+  content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+  background:#7dd3fc;box-shadow:0 0 10px #38bdf8;top:-4px;left:50%;
 }
-
-.widget small{
- display:block;
- color:#9bb8df;
- margin-top:5px;
+.ring-outer::after{top:auto;bottom:-4px}
+.ring-dash{
+  position:absolute;inset:12px;border-radius:50%;
+  border:1.5px dashed rgba(56,189,248,.5);
+  animation:spin 12s linear infinite reverse;
 }
-
-/* MAIN GRID */
-
-.main{
- display:grid;
- grid-template-columns:1.05fr .95fr;
- gap:14px;
- margin-top:15px;
+.ring-inner{
+  position:absolute;inset:26px;border-radius:50%;
+  border:1.5px solid rgba(56,189,248,.65);
+  background:radial-gradient(circle,rgba(14,165,233,.22),rgba(2,8,22,.78) 75%);
+  box-shadow:0 0 26px rgba(56,189,248,.45),inset 0 0 26px rgba(56,189,248,.35);
 }
+body.speaking .ring-inner{box-shadow:0 0 40px rgba(56,189,248,.85),inset 0 0 32px rgba(56,189,248,.6)}
+body.listening .ring-inner{box-shadow:0 0 36px rgba(251,191,36,.75),inset 0 0 28px rgba(251,191,36,.45)}
 
-/* GIRL PANEL */
-
-.girl-panel{
- min-height:470px;
- position:relative;
- overflow:hidden;
- border:1px solid var(--cyan);
- border-radius:22px;
- background:
- radial-gradient(ellipse at 50% 60%,#153c8a,#080d25 65%);
- box-shadow:0 0 25px #008cff44;
- display:flex;
- flex-direction:column;
- justify-content:flex-end;
-}
-
-.girl-panel:before{
- content:"";
- position:absolute;
- width:280px;
- height:280px;
- border:2px solid #00d9ff66;
- border-radius:50%;
- top:35px;
- left:50%;
- transform:translateX(-50%);
- box-shadow:0 0 35px #008cff66,inset 0 0 30px #008cff44;
- animation:glow 3s infinite alternate;
-}
-
-@keyframes glow{
- to{box-shadow:0 0 55px #a855f7,inset 0 0 40px #008cff}
-}
-
-.girl-image{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- object-fit:cover;
- object-position:center top;
- z-index:1;
-}
-
-.girl-fallback{
- position:absolute;
- inset:0;
- display:flex;
- justify-content:center;
- align-items:center;
- font-size:145px;
- opacity:.7;
-}
-
-.girl-label{
- position:relative;
- z-index:2;
- padding:20px;
- text-align:center;
- background:linear-gradient(transparent,#030817ed);
-}
-
-.girl-label h2{
- color:var(--cyan);
- font-size:25px;
- text-shadow:0 0 15px var(--cyan);
-}
-
-.girl-label p{
- color:#dbeafe;
- margin-top:7px;
- font-size:13px;
-}
-
-/* RIGHT SIDE */
-
-.right{
- display:flex;
- flex-direction:column;
- gap:13px;
- min-width:0;
-}
-
-.panel{
- background:linear-gradient(145deg,#102044,#070e22);
- border:1px solid #087bff;
- border-radius:19px;
- padding:17px;
- box-shadow:0 0 18px #006aff33;
-}
-
-.panel-title{
- color:var(--cyan);
- font-size:18px;
- font-weight:bold;
- margin-bottom:13px;
-}
-
-.welcome{
- font-size:19px;
- line-height:1.7;
-}
-
-.welcome span{
- color:#ffe347;
-}
-
-.welcome p{
- font-size:14px;
- color:#b9c9e8;
- margin-top:5px;
-}
-
-.memory-row{
- display:flex;
- justify-content:space-between;
- gap:8px;
- padding:11px 3px;
- border-bottom:1px solid #263b63;
- font-size:14px;
-}
-
-.memory-row:last-child{border:0}
-
-.memory-value{
- color:var(--cyan);
- font-weight:bold;
-}
-
-.voice-box{
- text-align:center;
- padding:13px;
- background:#07162d;
- border-radius:13px;
-}
-
-.active{
- display:inline-block;
- color:#00ff9d;
- font-size:20px;
- font-weight:bold;
- margin:5px;
-}
-
-.listening{
- color:#b9c9e8;
- margin-top:8px;
- font-size:13px;
-}
-
-.wave{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:4px;
- height:35px;
- margin-top:10px;
-}
-
+.orb-content{position:relative;z-index:3;text-align:center}
+.orb-title{font-size:10px;letter-spacing:2px;color:#e0f2fe;font-weight:700}
+.wave{display:flex;align-items:center;justify-content:center;gap:2.5px;height:28px;margin:4px 0}
 .wave i{
- display:block;
- width:4px;
- height:12px;
- border-radius:5px;
- background:linear-gradient(#00d9ff,#b44dff);
- animation:wave .7s infinite alternate;
+  display:block;width:3px;height:25%;border-radius:99px;
+  background:linear-gradient(180deg,#7dd3fc,#0284c7);
+  animation:wv 1.1s ease-in-out infinite;box-shadow:0 0 6px rgba(56,189,248,.7);
 }
+.wave i:nth-child(2n){animation-delay:.18s}
+.wave i:nth-child(3n){animation-delay:.36s}
+body.listening .wave i{background:linear-gradient(180deg,#fde047,#38bdf8);animation-duration:.5s}
+body.speaking .wave i{animation-duration:.32s;height:75%}
+.orb-sub{font-size:7.5px;letter-spacing:1.5px;color:var(--muted)}
 
-.wave i:nth-child(2n){animation-delay:.2s}
-.wave i:nth-child(3n){animation-delay:.4s}
-
-@keyframes wave{
- to{height:32px}
+.corner-tag{
+  position:absolute;z-index:3;background:rgba(6,18,42,.85);
+  border:1px solid var(--border);border-radius:6px;padding:3px 6px;
+  font-size:7.5px;color:var(--muted);line-height:1.2;
 }
+.corner-tag b{display:block;color:#fff;font-size:8.5px}
+.tl{top:6px;left:6px}.tr{top:6px;right:6px}
+.bl{bottom:6px;left:6px}.br{bottom:6px;right:6px}
 
-/* QUICK BUTTONS */
-
-.quick{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:10px;
- margin-top:15px;
+/* ================= স্ট্যাটাস ও চ্যাট ================= */
+.status-box{text-align:center;font-size:10.5px;color:var(--muted);line-height:1.3}
+.status-box b{color:#fff;font-size:12px;display:block;margin-bottom:1px}
+#chat{
+  max-height:56px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:0 2px;
 }
-
-.quick button{
- min-height:95px;
- border-radius:16px;
- border:1px solid var(--cyan);
- background:linear-gradient(145deg,#10264d,#090e28);
- color:white;
- font-size:15px;
- font-weight:bold;
- box-shadow:0 0 14px #007bff33;
- cursor:pointer;
-}
-
-.quick button span{
- display:block;
- font-size:27px;
- margin-bottom:6px;
-}
-
-.quick button:nth-child(2){border-color:#bb63ff}
-.quick button:nth-child(3){border-color:#00ffa6}
-.quick button:nth-child(4){border-color:#a855f7}
-
-button:active{transform:scale(.96)}
-
-/* CHAT */
-
-.chat-panel{margin-top:15px}
-
-.chatbox{
- height:190px;
- overflow-y:auto;
- background:#030b1c;
- border:1px solid #19365e;
- border-radius:12px;
- padding:10px;
- margin-bottom:10px;
-}
-
 .msg{
- max-width:90%;
- padding:10px;
- margin:8px 0;
- border-radius:12px;
- font-size:14px;
- line-height:1.6;
- overflow-wrap:anywhere;
+  padding:4px 9px;border-radius:9px;font-size:10.5px;line-height:1.35;
+  max-width:94%;white-space:pre-wrap;word-break:break-word;
+}
+.msg.user{background:rgba(37,99,235,.82);border:1px solid rgba(125,211,252,.4);align-self:flex-end}
+.msg.ai{background:rgba(10,24,52,.84);border:1px solid rgba(56,189,248,.32);align-self:flex-start}
+
+/* ================= ৪টি গোল বাটন ================= */
+.dock{display:flex;justify-content:space-around;align-items:center;padding:2px 6px}
+.dock-btn{
+  background:none;border:none;color:#bae6fd;display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:8.5px;cursor:pointer;
+}
+.dock-circle{
+  width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(56,189,248,.55);
+  background:radial-gradient(circle,rgba(14,165,233,.24),rgba(5,14,34,.88));
+  display:grid;place-items:center;font-size:17px;
+  box-shadow:0 0 14px rgba(56,189,248,.32);transition:.15s;
+}
+.dock-btn:active .dock-circle{transform:scale(.92)}
+.dock-circle.mic-on{
+  background:radial-gradient(circle,#dc2626,#7f1d1d);border-color:#fca5a5;
+  box-shadow:0 0 20px rgba(239,68,68,.85);animation:pulseMic 1s infinite;
 }
 
-.user{
- margin-left:auto;
- background:#16458c;
+/* ================= ইনপুট বার ================= */
+.input-bar{
+  display:flex;align-items:center;gap:6px;background:rgba(8,20,44,.88);
+  border:1px solid rgba(56,189,248,.45);border-radius:999px;
+  padding:5px 6px 5px 12px;box-shadow:0 0 14px rgba(56,189,248,.25);
+}
+.input-bar input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:13px}
+.input-bar input::placeholder{color:var(--muted)}
+.send-btn{
+  width:36px;height:36px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-size:15px;
+  cursor:pointer;box-shadow:0 0 12px rgba(56,189,248,.55);
 }
 
-.ai{
- margin-right:auto;
- background:#25204b;
- border:1px solid #6040a0;
+/* ================= বটম নেভ ================= */
+.nav{
+  display:flex;justify-content:space-around;align-items:center;
+  padding-top:2px;border-top:1px solid rgba(56,189,248,.16);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:none;border:none;color:var(--muted);font-size:8px;cursor:pointer;
+}
+.nav-item.active{color:#fff;text-shadow:0 0 8px var(--cyan)}
+.nav-center{
+  width:38px;height:38px;border-radius:50%;border:2px solid var(--cyan);
+  background:radial-gradient(circle,rgba(56,189,248,.35),#051024);
+  display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:16px;
+  box-shadow:0 0 16px rgba(56,189,248,.7);cursor:pointer;
 }
 
-.chat-input{
- display:flex;
- gap:8px;
+/* ================= মেমোরি মডাল ================= */
+#memModal{
+  position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99;
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+#memModal.open{display:flex}
+.mem-card{
+  width:100%;max-width:390px;background:#071530;border:1.5px solid var(--cyan);
+  border-radius:16px;padding:15px;box-shadow:0 0 28px rgba(56,189,248,.4);
+}
+.mem-card h3{margin:0 0 8px;color:var(--cyan);font-size:15px}
+.mem-card textarea{
+  width:100%;height:120px;background:#040a1c;color:#fff;
+  border:1px solid #1e3a68;border-radius:10px;padding:8px;font-size:13px;outline:none;
+}
+.mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.mem-actions button{
+  padding:7px 12px;border-radius:999px;border:none;color:#fff;font-weight:700;
+  font-size:12px;cursor:pointer;
 }
 
-.chat-input input{
- flex:1;
- min-width:0;
- padding:14px;
- border-radius:25px;
- border:1px solid var(--cyan);
- background:#0b1833;
- color:white;
- outline:none;
-}
-
-.chat-input button{
- width:50px;
- border:0;
- border-radius:50%;
- background:linear-gradient(130deg,#078cff,#a855f7);
- color:white;
- font-size:21px;
-}
-
-/* FOOTER */
-
-footer{
- text-align:center;
- color:#9ab3d7;
- font-size:12px;
- padding:22px 5px;
- line-height:2;
-}
-
-/* MOBILE */
-
-@media(max-width:650px){
- .main{grid-template-columns:1fr}
- .girl-panel{min-height:390px}
- .quick{grid-template-columns:repeat(2,1fr)}
- .brand h1{font-size:24px}
- .widgets{gap:6px}
- .widget b{font-size:16px}
-}
-
-@media(min-width:900px){
- .girl-panel{min-height:520px}
-}
+@keyframes wv{0%,100%{height:25%}50%{height:95%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseMic{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 </style>
 </head>
-
 <body>
-<div class="container">
 
-<!-- HEADER -->
-
-<header class="header">
- <div class="brand">
-  <div class="logo">A👑</div>
-  <div>
-   <h1>ANDEE <span>AI</span></h1>
-   <div class="sub">Your Personal Bengali AI Assistant</div>
-  </div>
- </div>
- <div class="status">● SYSTEM ONLINE</div>
-</header>
-
-<!-- TOP WIDGETS -->
-
-<div class="widgets">
- <div class="widget">
-  <b id="clock">--:--</b>
-  <small id="date">Loading...</small>
- </div>
-
- <div class="widget">
-  <b id="battery">--%</b>
-  <small>🔋 Battery</small>
- </div>
-
- <div class="widget">
-  <b id="temperature">--°C</b>
-  <small>📍 Qatar Weather</small>
- </div>
-</div>
-
-<!-- MAIN CONTENT -->
-
-<div class="main">
-
-<!-- AI GIRL -->
-
-<section class="girl-panel">
-
- <img
-  src="ai-girl.png"
-  class="girl-image"
-  alt="Andee AI Assistant"
-  onerror="this.style.display='none'"
- >
-
- <div class="girl-fallback">👩🏻‍💻</div>
-
- <div class="girl-label">
-  <h2>ANDEE AI</h2>
-  <p>Your Smart Personal Assistant 💙</p>
- </div>
-
-</section>
-
-<!-- RIGHT PANELS -->
-
-<div class="right">
-
-<section class="panel">
- <div class="welcome">
-  Hello <span>MaMuN!</span> 👋
-  <p>আমি Andee AI!<br>
-  কীভাবে তোমাকে সাহায্য করতে পারি? ❤️</p>
- </div>
-</section>
-
-<section class="panel">
- <div class="panel-title">🧠 SMART MEMORY</div>
-
- <div class="memory-row">
-  <span>💾 Memories</span>
-  <span class="memory-value">3</span>
- </div>
-
- <div class="memory-row">
-  <span>👤 Name</span>
-  <span class="memory-value">MaMuN</span>
- </div>
-
- <div class="memory-row">
-  <span>💙 Favorite Color</span>
-  <span class="memory-value">Blue</span>
- </div>
-</section>
-
-<section class="panel">
- <div class="panel-title">🎙️ VOICE COMMAND</div>
-
- <div class="voice-box">
-  <div class="active" id="voiceState">● Ready</div>
-  <div class="listening" id="voiceText">
-   Waiting for your command...
+<div id="app">
+  <!-- হেডার -->
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>ANDEE AI</h1>
+        <span>INTELLIGENT ASSISTANT</span>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="icon-btn" onclick="toggleMic()" title="Voice">🎙️</button>
+      <button class="icon-btn" onclick="toggleLang()" title="Language" id="langBtn">বাং</button>
+      <button class="icon-btn" onclick="openMem()" title="Settings">⚙️</button>
+    </div>
   </div>
 
-  <div class="wave">
-   <i></i><i></i><i></i><i></i><i></i>
-   <i></i><i></i><i></i><i></i><i></i>
-   <i></i><i></i><i></i>
+  <!-- উপরের ৩ কার্ড -->
+  <div class="top-cards">
+    <div class="card">
+      <div class="time-big" id="clock">11:57 <small>AM</small></div>
+      <div class="date-txt" id="date">Friday, 25 Dec 2026</div>
+      <div class="loc-txt">📍 Dhaka, BD</div>
+    </div>
+
+    <div class="card batt-card">
+      <div class="batt-ring" id="battRing" style="--pct:86%">
+        <b id="battTxt">86%</b>
+      </div>
+      <div class="batt-sub" id="battSub">🔋 On Battery</div>
+    </div>
+
+    <div class="card">
+      <div class="wx-top"><span>📍 Dhaka</span><span>☁️</span></div>
+      <div class="wx-main">
+        <div class="wx-temp" id="wTemp">24°C</div>
+        <div class="wx-desc" id="wDesc">Partly Cloudy</div>
+      </div>
+      <div class="wx-days">
+        <div>Today<br><b id="w0">25°</b></div>
+        <div>Wed<br><b id="w1">25°</b></div>
+        <div>Thu<br><b id="w2">25°</b></div>
+      </div>
+    </div>
   </div>
 
-  <button onclick="startVoice()" style="
-   margin-top:10px;padding:10px 20px;
-   border:1px solid #00d9ff;
-   border-radius:20px;
-   background:#10264d;color:white;">
-   🎤 Start Listening
-  </button>
- </div>
-</section>
+  <!-- মাঝের স্টেজ -->
+  <div class="stage">
+    <!-- বাঁ প্যানেল -->
+    <div class="side-panel">
+      <div class="stat">
+        <i>💻</i><b id="cpuVal">42%</b>CPU
+        <div class="bar"><span style="width:42%"></span></div>
+      </div>
+      <div class="stat">
+        <i>🧠</i><b>3.1/8GB</b>MEMORY
+        <div class="bar"><span style="width:39%"></span></div>
+      </div>
+      <div class="stat">
+        <i>⚡</i><b>Optimized</b>NEURAL
+      </div>
+    </div>
 
-</div>
-</div>
+    <!-- কেন্দ্রের হলোগ্রাম -->
+    <div class="center-stage">
+      <canvas id="holoCanvas"></canvas>
 
-<!-- QUICK BUTTONS -->
+      <div class="corner-tag tl">CORE<b>98%</b></div>
+      <div class="corner-tag tr">VOICE<b id="voiceTag">● ACTIVE</b></div>
+      <div class="corner-tag bl">NEURAL<b>v4.2</b></div>
+      <div class="corner-tag br">SYNC<b>🔒 SECURE</b></div>
 
-<div class="quick">
- <button onclick="startVoice()">
-  <span>🎤</span>Voice
- </button>
+      <div class="ring-wrap">
+        <div class="ring-outer"></div>
+        <div class="ring-dash"></div>
+        <div class="ring-inner"></div>
+        <div class="orb-content">
+          <div class="orb-title">ANDEE AI</div>
+          <div class="wave">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="orb-sub" id="orbSub">SYSTEM ONLINE</div>
+        </div>
+      </div>
+    </div>
 
- <button onclick="quick('তুমি কে?')">
-  <span>🧠</span>Brain
- </button>
-
- <button onclick="quick('আমার নাম কী?')">
-  <span>⏱️</span>Recall
- </button>
-
- <button onclick="quick('হ্যালো Andee!')">
-  <span>▶️</span>Demo
- </button>
-</div>
-
-<!-- CHAT -->
-
-<section class="panel chat-panel">
- <div class="panel-title">💬 CHAT WITH ANDEE</div>
-
- <div class="chatbox" id="chat">
-  <div class="msg ai">
-   হ্যালো MaMuN! আমি Andee AI। আমাকে কিছু জিজ্ঞেস করো। 😊
+    <!-- ডান প্যানেল -->
+    <div class="side-panel">
+      <div class="stat">
+        <i>📶</i><b>5G</b>NETWORK
+        <div class="bar"><span style="width:80%"></span></div>
+      </div>
+      <div class="stat">
+        <i>📊</i><b>2.4Gbps</b>SPEED
+      </div>
+      <div class="stat">
+        <i>🛡️</i><b>Protected</b>SECURITY
+      </div>
+    </div>
   </div>
- </div>
 
- <div class="chat-input">
-  <input
-   id="inp"
-   placeholder="Ask ANDEE anything..."
-   autocomplete="off"
-  >
-  <button onclick="send()">➤</button>
- </div>
-</section>
+  <!-- স্ট্যাটাস -->
+  <div class="status-box">
+    <b id="statusMain">● I'm listening...</b>
+    <span id="statusSub">How can I help you?</span>
+  </div>
 
-<footer>
- ⚡ Explore • Learn • Grow<br>
- Made with ❤️ for You | Andee AI v3.0<br>
- সবার জন্য, সবসময় 👑
-</footer>
+  <!-- চ্যাট -->
+  <div id="chat"></div>
 
+  <!-- ৪টি বাটন -->
+  <div class="dock">
+    <button class="dock-btn" onclick="toggleMic()">
+      <div class="dock-circle" id="micBtn">🎤</div>
+      <span>Voice</span>
+    </button>
+    <button class="dock-btn" onclick="brainAction()">
+      <div class="dock-circle">💡</div>
+      <span>Smart</span>
+    </button>
+    <button class="dock-btn" onclick="scheduleAction()">
+      <div class="dock-circle">📅</div>
+      <span>Schedule</span>
+    </button>
+    <button class="dock-btn" onclick="musicAction()">
+      <div class="dock-circle">🎵</div>
+      <span>Music</span>
+    </button>
+  </div>
+
+  <!-- ইনপুট বার -->
+  <div class="input-bar">
+    <input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)">
+    <button class="send-btn" onclick="send()">➤</button>
+  </div>
+
+  <!-- বটম নেভ -->
+  <div class="nav">
+    <button class="nav-item active" onclick="quickAsk('হ্যালো')">🏠<span>Home</span></button>
+    <button class="nav-item" onclick="openMem()">▦<span>Features</span></button>
+    <button class="nav-center" onclick="toggleMic()">A</button>
+    <button class="nav-item" onclick="recall()">📋<span>Tasks</span></button>
+    <button class="nav-item" onclick="toggleLang()">🌐<span>Profile</span></button>
+  </div>
+</div>
+
+<!-- মেমোরি মডাল -->
+<div id="memModal">
+  <div class="mem-card">
+    <h3>🧠 Andee-র স্থায়ী স্মৃতি</h3>
+    <textarea id="memInput" placeholder="প্রতি লাইনে একটি তথ্য লিখুন..."></textarea>
+    <div class="mem-actions">
+      <button style="background:#475569" onclick="closeMem()">বন্ধ</button>
+      <button style="background:#dc2626" onclick="clearMem()">সব মুছুন</button>
+      <button style="background:#16a34a" onclick="saveMem()">সেভ করুন</button>
+    </div>
+  </div>
 </div>
 
 <script>
-/* BACKEND SETTINGS */
+const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
+const MEM_KEY = "andee_hud_mem_v3";
+const CHAT_KEY = "andee_hud_chat_v3";
 
-const WORKER_URL =
-"https://andee-ai-backend.mxmamun777.workers.dev/chat";
+let memories = JSON.parse(localStorage.getItem(MEM_KEY) || JSON.stringify([
+  "Name: MaMuN",
+  "Favorite Color: Blue",
+  "Language: Bangla"
+]));
+let history = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+let voiceEnabled = true, isListening = false, isSpeaking = false;
+let currentRec = null, currentAudio = null;
+let langIdx = 0;
+const LANGS = [
+  { code:"bn-BD", tts:"bn", lbl:"বাং" },
+  { code:"en-IN", tts:"en", lbl:"EN" },
+  { code:"hi-IN", tts:"hi", lbl:"हि" }
+];
 
-const TTS_URL =
-"https://andee-ai-backend.mxmamun777.workers.dev/tts";
+const chatBox = document.getElementById("chat");
+const inp = document.getElementById("inp");
+const micBtn = document.getElementById("micBtn");
 
-const $ = id => document.getElementById(id);
-
-/* CLOCK */
-
+// ================= লাইভ ঘড়ি ও তারিখ =================
 function updateClock(){
- const d=new Date();
-
- $("clock").textContent=d.toLocaleTimeString(
-  "en-GB",
-  {hour:"2-digit",minute:"2-digit"}
- );
-
- $("date").textContent=d.toLocaleDateString(
-  "en-GB",
-  {day:"numeric",month:"short",year:"numeric"}
- );
+  const now = new Date();
+  const h = now.getHours();
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  document.getElementById("clock").innerHTML =
+    String(h12).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0") +
+    " <small>" + ampm + "</small>";
+  document.getElementById("date").innerText =
+    now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:"numeric"});
 }
+updateClock(); setInterval(updateClock, 1000);
 
-updateClock();
-setInterval(updateClock,1000);
+// ================= ব্যাটারি =================
+async function updateBattery(){
+  let pct = 86, charging = false;
+  try{
+    const Dev = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Device;
+    if(Dev){
+      const info = await Dev.getBatteryInfo();
+      pct = Math.round((info.batteryLevel || 0) * 100);
+      charging = !!info.isCharging;
+    } else if(navigator.getBattery){
+      const b = await navigator.getBattery();
+      pct = Math.round(b.level * 100);
+      charging = b.charging;
+    }
+  }catch(e){}
+  document.getElementById("battRing").style.setProperty("--pct", pct + "%");
+  document.getElementById("battTxt").innerText = pct + "%";
+  document.getElementById("battSub").innerText = charging ? "⚡ Charging" : "🔋 On Battery";
+}
+updateBattery(); setInterval(updateBattery, 30000);
 
-/* BATTERY */
+// ================= আবহাওয়া (ঢাকা) =================
+async function updateWeather(){
+  try{
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current=temperature_2m&daily=temperature_2m_max&timezone=auto";
+    const r = await fetch(url);
+    const d = await r.json();
+    if(d.current){
+      const t = Math.round(d.current.temperature_2m);
+      document.getElementById("wTemp").innerText = t + "°C";
+      document.getElementById("wDesc").innerText = t > 28 ? "Sunny" : "Partly Cloudy";
+      if(d.daily && d.daily.temperature_2m_max){
+        document.getElementById("w0").innerText = Math.round(d.daily.temperature_2m_max[0]) + "°";
+        document.getElementById("w1").innerText = Math.round(d.daily.temperature_2m_max[1] || d.daily.temperature_2m_max[0]) + "°";
+        document.getElementById("w2").innerText = Math.round(d.daily.temperature_2m_max[2] || d.daily.temperature_2m_max[0]) + "°";
+      }
+    }
+  }catch(e){}
+}
+updateWeather(); setInterval(updateWeather, 600000);
 
-if(navigator.getBattery){
- navigator.getBattery().then(b=>{
-  function updateBattery(){
-   $("battery").textContent=
-   Math.round(b.level*100)+"%";
+// ================= স্মৃতি =================
+function getMemVal(regex, fallback){
+  const found = memories.find(m => regex.test(m));
+  if(!found) return fallback;
+  const m = found.match(regex);
+  return (m && m[1]) ? m[1].trim() : found;
+}
+function openMem(){ document.getElementById("memInput").value = memories.join("\n"); document.getElementById("memModal").classList.add("open"); }
+function closeMem(){ document.getElementById("memModal").classList.remove("open"); }
+function saveMem(){
+  memories = document.getElementById("memInput").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);
+  localStorage.setItem(MEM_KEY, JSON.stringify(memories));
+  closeMem();
+}
+function clearMem(){
+  memories = [];
+  localStorage.removeItem(MEM_KEY);
+  document.getElementById("memInput").value = "";
+}
+function autoLearn(text){
+  const t = text.trim(); let learned = false;
+  if(/(আমার\s*নাম|my\s*name\s*is)/i.test(t)){
+    const m = t.match(/আমার\s*নাম\s*([^\s,.।]+)/i) || t.match(/my\s*name\s*is\s*([^\s,.]+)/i);
+    if(m){
+      const i = memories.findIndex(x => /(?:আমার\s*নাম|Name\s*:)/i.test(x));
+      const f = "Name: " + m[1];
+      if(i >= 0) memories[i] = f; else memories.push(f);
+      learned = true;
+    }
   }
-  updateBattery();
-  b.addEventListener("levelchange",updateBattery);
- }).catch(()=>{});
+  if(/(প্রিয়\s*রং|favorite\s*color)/i.test(t)){
+    const m = t.match(/প্রিয়\s*রং\s*([^\s,.।]+)/i) || t.match(/favorite\s*color\s*(?:is)?\s*([^\s,.]+)/i);
+    if(m){
+      const i = memories.findIndex(x => /(?:প্রিয়\s*রং|Favorite Color)/i.test(x));
+      const f = "Favorite Color: " + m[1];
+      if(i >= 0) memories[i] = f; else memories.push(f);
+      learned = true;
+    }
+  }
+  if(/(মনে\s*রাখো|remember)/i.test(t) && !learned){
+    memories.push(t);
+    learned = true;
+  }
+  if(learned){
+    localStorage.setItem(MEM_KEY, JSON.stringify(memories));
+  }
+  return learned;
 }
 
-/* WEATHER */
+// ================= চ্যাট UI =================
+function showMsg(text, type, save=true){
+  const d = document.createElement("div");
+  d.className = "msg " + type;
+  d.innerText = text.replace(/\[(ALARM|ACTION):[^\]]+\]/gi,"").trim();
+  chatBox.appendChild(d);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  while(chatBox.children.length > 4) chatBox.removeChild(chatBox.firstChild);
+  if(save){
+    history.push({ text, type });
+    if(history.length > 20) history.shift();
+    localStorage.setItem(CHAT_KEY, JSON.stringify(history));
+  }
+}
+history.forEach(m => showMsg(m.text, m.type, false));
 
-fetch(
- "https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m"
-)
-.then(r=>r.json())
-.then(d=>{
- if(d.current){
-  $("temperature").textContent=
-  Math.round(d.current.temperature_2m)+"°C";
- }
-})
-.catch(()=>{
- $("temperature").textContent="Unavailable";
-});
-
-/* CHAT MESSAGE */
-
-function addMessage(text,type){
- const div=document.createElement("div");
- div.className="msg "+type;
- div.textContent=text;
-
- $("chat").appendChild(div);
- $("chat").scrollTop=$("chat").scrollHeight;
+// ================= ভয়েস UI =================
+function setVoiceUI(mode){
+  document.body.classList.remove("listening","speaking");
+  if(mode === "listening"){
+    document.body.classList.add("listening");
+    document.getElementById("statusMain").innerText = "🎙 Listening...";
+    document.getElementById("statusSub").innerText = "বলুন, আমি শুনছি স্যার";
+    document.getElementById("orbSub").innerText = "LISTENING...";
+    document.getElementById("voiceTag").innerText = "● LISTENING";
+  } else if(mode === "speaking"){
+    document.body.classList.add("speaking");
+    document.getElementById("statusMain").innerText = "✦ Speaking...";
+    document.getElementById("statusSub").innerText = "Andee উত্তর দিচ্ছে";
+    document.getElementById("orbSub").innerText = "SPEAKING...";
+    document.getElementById("voiceTag").innerText = "● SPEAKING";
+  } else {
+    document.getElementById("statusMain").innerText = "● I'm listening...";
+    document.getElementById("statusSub").innerText = "How can I help you?";
+    document.getElementById("orbSub").innerText = "SYSTEM ONLINE";
+    document.getElementById("voiceTag").innerText = voiceEnabled ? "● ACTIVE" : "○ OFF";
+  }
 }
 
-/* VOICE OUTPUT */
-
-function speak(text){
- try{
-  const audio=new Audio(
-   TTS_URL+"?lang=bn&text="+encodeURIComponent(text.slice(0,190))
-  );
-
-  audio.play().catch(e=>{
-   console.log("Voice playback unavailable",e);
-  });
- }catch(e){
-  console.log(e);
- }
+function toggleLang(){
+  langIdx = (langIdx + 1) % LANGS.length;
+  document.getElementById("langBtn").innerText = LANGS[langIdx].lbl;
 }
 
-/* SEND MESSAGE */
+// ================= TTS =================
+function stopSpeaking(){
+  if(currentAudio){ try{ currentAudio.pause(); currentAudio.src=""; }catch(e){} currentAudio = null; }
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  isSpeaking = false;
+}
+function speakText(text){
+  if(!voiceEnabled) return;
+  stopSpeaking();
+  const clean = text.replace(/https?:\/\/\S+/g,"লিংক").replace(/[*#_`]/g,"").trim();
+  if(!clean) return;
 
-let busy=false;
+  const isBn = /[\u0980-\u09FF]/.test(clean);
+  const isHi = /[\u0900-\u097F]/.test(clean);
+  const tl = isBn ? "bn" : isHi ? "hi" : "en";
+  const chunks = clean.match(/[^.!?।]+[.!?।]*/g) || [clean];
 
+  isSpeaking = true;
+  setVoiceUI("speaking");
+  let idx = 0;
+
+  function next(){
+    if(idx >= chunks.length){
+      isSpeaking = false;
+      setVoiceUI("idle");
+      return;
+    }
+    const ch = chunks[idx++].trim();
+    const url = "https://andee-ai-backend.mxmamun777.workers.dev/tts?lang=" + tl + "&text=" + encodeURIComponent(ch.slice(0,190));
+    const audio = new Audio(url);
+    currentAudio = audio;
+    audio.onended = next;
+    audio.onerror = () => fallbackSpeak(ch, next);
+    audio.play().catch(() => fallbackSpeak(ch, next));
+  }
+  next();
+}
+function fallbackSpeak(text, done){
+  if(!("speechSynthesis" in window)){ done(); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = LANGS[langIdx].code;
+  u.pitch = 1.15; u.rate = 0.95;
+  u.onend = done; u.onerror = done;
+  window.speechSynthesis.speak(u);
+}
+
+// ================= মাইক =================
+function toggleMic(){
+  if(isListening){ stopMic(); return; }
+  startMic();
+}
+function stopMic(){
+  isListening = false;
+  micBtn.classList.remove("mic-on");
+  if(currentRec){ try{ currentRec.abort(); }catch(e){} }
+  setVoiceUI("idle");
+}
+async function startMic(){
+  stopSpeaking();
+
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
+    const SR = Capacitor.Plugins.SpeechRecognition;
+    try{
+      isListening = true;
+      micBtn.classList.add("mic-on");
+      setVoiceUI("listening");
+      const perm = await SR.checkPermissions();
+      if(perm.speechRecognition !== "granted") await SR.requestPermissions();
+      const res = await SR.start({ language: LANGS[langIdx].code, maxResults: 1, partialResults: false, popup: false });
+      stopMic();
+      const matches = res && res.matches ? res.matches : [];
+      if(matches.length && matches[0].trim()){
+        inp.value = matches[0];
+        send();
+      }
+    }catch(e){ stopMic(); }
+    return;
+  }
+
+  const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!S){
+    showMsg("এই ব্রাউজারে মাইক সাপোর্ট নেই, লিখে বলুন স্যার।","ai");
+    stopMic();
+    return;
+  }
+  const r = new S(); currentRec = r;
+  r.lang = LANGS[langIdx].code;
+  r.interimResults = false;
+  r.onstart = () => { isListening = true; micBtn.classList.add("mic-on"); setVoiceUI("listening"); };
+  r.onresult = (e) => {
+    inp.value = e.results[0][0].transcript;
+    stopMic();
+    send();
+  };
+  r.onerror = () => stopMic();
+  r.onend = () => stopMic();
+  try{ r.start(); }catch(e){ stopMic(); }
+}
+
+// ================= অ্যাকশন হ্যান্ডলার =================
+async function openFirstUrl(urls, fallback){
+  const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
+  if(!AL){ window.location.href = urls[0] || fallback; return true; }
+  for(const u of urls){
+    try{ const c = await AL.canOpenUrl({url:u}); if(c && c.value){ await AL.openUrl({url:u}); return true; } }catch(e){}
+  }
+  for(const u of urls){
+    try{ await AL.openUrl({url:u}); return true; }catch(e){}
+  }
+  if(fallback){ try{ await AL.openUrl({url:fallback}); }catch(e){} }
+  return false;
+}
+async function handleActions(rawReply){
+  let reply = rawReply;
+  const extras = [];
+
+  const alarmMatch = reply.match(/\[ALARM:(\d+):([^\]]+)\]/i);
+  if(alarmMatch){
+    const min = parseInt(alarmMatch[1],10), msg = alarmMatch[2].trim();
+    reply = reply.replace(alarmMatch[0],"").trim();
+    try{
+      const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+      if(LN && min > 0){
+        const perm = await LN.checkPermissions();
+        if(perm.display !== "granted") await LN.requestPermissions();
+        await LN.schedule({ notifications:[{ id: Math.floor(Date.now()%100000), title:"⏰ Andee AI রিমাইন্ডার", body: msg, schedule:{ at: new Date(Date.now()+min*60000), allowWhileIdle:true } }] });
+        extras.push(`⏰ ${min} মিনিট পর রিমাইন্ডার: ${msg}`);
+      }
+    }catch(e){}
+  }
+
+  if(reply.includes("[ACTION:BATTERY]")){
+    reply = reply.replace("[ACTION:BATTERY]","").trim();
+    extras.push(`🔋 ব্যাটারি: ${document.getElementById("battTxt").innerText}`);
+  }
+
+  const ytSearch = reply.match(/\[ACTION:YOUTUBE_SEARCH:([^\]]+)\]/i);
+  if(ytSearch){
+    const q = ytSearch[1].trim();
+    reply = reply.replace(ytSearch[0],"").trim();
+    const enc = encodeURIComponent(q);
+    const ok = await openFirstUrl(
+      [`vnd.youtube://results?search_query=${enc}`, `https://www.youtube.com/results?search_query=${enc}`],
+      `https://www.youtube.com/results?search_query=${enc}`
+    );
+    extras.push(ok ? `🎵 ইউটিউবে "${q}" খোঁজা হয়েছে` : `⚠️ ইউটিউব খোলা যায়নি`);
+  }
+
+  const openMatch = reply.match(/\[ACTION:OPEN:([^\]]+)\]/i);
+  if(openMatch){
+    const app = openMatch[1].trim().toLowerCase();
+    reply = reply.replace(openMatch[0],"").trim();
+    let urls = [], fb = "https://www.google.com";
+    if(app === "youtube"){ urls = ["vnd.youtube://","https://www.youtube.com"]; fb = "https://www.youtube.com"; }
+    else if(app === "whatsapp"){ urls = ["whatsapp://","https://api.whatsapp.com/send"]; fb = "https://api.whatsapp.com/send"; }
+    else if(app === "chrome"){ urls = ["googlechrome://","https://www.google.com"]; fb = "https://www.google.com"; }
+    else if(app === "temu"){ urls = ["temu://","https://www.temu.com"]; fb = "https://www.temu.com"; }
+    const ok = await openFirstUrl(urls, fb);
+    extras.push(ok ? `✅ ${app} খোলার চেষ্টা করা হয়েছে` : `⚠️ ${app} খোলা যায়নি`);
+  }
+
+  const finalReply = reply.trim();
+  const extraText = extras.length ? "\n\n" + extras.join("\n") : "";
+  return finalReply + extraText;
+}
+
+// ================= লোকাল ফলব্যাক ব্রেইন =================
+function localBrain(text){
+  const t = text.toLowerCase();
+  if(/আমার\s*নাম|my\s*name|কে\s*আমি/.test(t)){
+    return "আপনার নাম " + getMemVal(/(?:Name\s*[:=]|আমার\s*নাম)\s*([^,\n]+)/i,"MaMuN") + " স্যার। 🧠";
+  }
+  if(/প্রিয়\s*রং|favorite\s*color/.test(t)){
+    return "আপনার প্রিয় রং " + getMemVal(/(?:Favorite Color|প্রিয়\s*রং)\s*[:=]?\s*([^,\n]+)/i,"Blue") + " স্যার। 💙";
+  }
+  if(/হ্যালো|হাই|hi|hello|নমস্কার/.test(t)){
+    return "হ্যালো " + getMemVal(/(?:Name\s*[:=])\s*([^,\n]+)/i,"MaMuN") + "! 👋 আমি Andee AI।";
+  }
+  if(/সময় কত|time/.test(t)){
+    return "এখন সময় " + document.getElementById("clock").innerText.replace("AM","সকাল").replace("PM","বিকেল") + " স্যার।";
+  }
+  if(/ব্যাটারি|battery/.test(t)){
+    return "🔋 আপনার ব্যাটারি এখন " + document.getElementById("battTxt").innerText;
+  }
+  return `স্যার, আমি বুঝেছি: "${text}"। বলুন "মনে রাখো আমার প্রিয় রং নীল" অথবা "তুমি কে?"`;
+}
+
+// ================= মূল send() =================
 async function send(){
- const input=$("inp");
- const message=input.value.trim();
+  const text = inp.value.trim();
+  if(!text) return;
+  stopMic();
+  const learned = autoLearn(text);
 
- if(!message || busy)return;
+  showMsg(text, "user");
+  inp.value = "";
 
- input.value="";
- addMessage(message,"user");
-
- busy=true;
- $("voiceText").textContent="Andee is thinking...";
-
- try{
-  const response=await fetch(WORKER_URL,{
-   method:"POST",
-   headers:{
-    "Content-Type":"application/json"
-   },
-   body:JSON.stringify({
-    message:message
-   })
+  const nowStr = new Date().toLocaleString("bn-BD",{
+    weekday:"long", year:"numeric", month:"long", day:"numeric",
+    hour:"numeric", minute:"numeric", hour12:true
   });
 
-  if(!response.ok){
-   throw new Error("HTTP "+response.status);
+  const fullPrompt =
+    "তুমি 'Andee AI' — স্যারের বুদ্ধিমান জারভিস স্টাইল সহকারী। বাংলা, English ও हिंदी বোঝো ও বলো। " +
+    "উত্তর সংক্ষিপ্ত, ভদ্র ও স্মার্ট রাখবে। কখনো একই কথা বারবার রিপিট করবে না।\n" +
+    "ফোন অ্যাকশন ট্যাগ: রিমাইন্ডার [ALARM:মিনিট:বিষয়], ব্যাটারি [ACTION:BATTERY], " +
+    "অ্যাপ ওপেন [ACTION:OPEN:youtube/whatsapp/chrome/temu], গান [ACTION:YOUTUBE_SEARCH:গানের নাম]।\n" +
+    "সময়: " + nowStr + "\nস্মৃতি:\n" + memories.join("\n") + "\n\nস্যার বলেছেন: " + text;
+
+  let reply = "";
+  try{
+    const res = await fetch(WORKER_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ message: fullPrompt, prompt: fullPrompt, text: fullPrompt })
+    });
+    const raw = await res.text();
+    let data;
+    try{ data = JSON.parse(raw); }catch(e){ throw new Error("503"); }
+    if(!res.ok) throw new Error("Worker Error");
+    reply = data.reply || data.response || data.text || data.answer || "";
+  }catch(e){
+    reply = localBrain(text);
   }
 
-  const data=await response.json();
-
-  const reply=
-   data.reply ||
-   data.response ||
-   data.output ||
-   data.text;
-
-  if(typeof reply!=="string" || !reply){
-   throw new Error("Invalid response");
+  if(!reply) reply = localBrain(text);
+  reply = await handleActions(reply);
+  reply = reply.replace(/(^|[\s,।])সর(?=[,\s।]|$)/g,"$1স্যার").replace(/^(স্যার|सर|Sir)[,\s]+/i,"");
+  if(learned && !/স্মৃতি|সেভ|মনে রেখেছ/i.test(reply)){
+    reply += "\n✅ Smart Memory-তে সেভ হয়েছে স্যার।";
   }
 
-  addMessage(reply,"ai");
-  speak(reply);
-
-  $("voiceText").textContent="Response received!";
-
- }catch(error){
-  console.error(error);
-
-  addMessage(
-   "দুঃখিত! Backend সংযোগে সমস্যা হচ্ছে। আবার চেষ্টা করো।",
-   "ai"
-  );
-
-  $("voiceText").textContent="Connection error";
-
- }finally{
-  busy=false;
- }
+  showMsg(reply, "ai");
+  speakText(reply);
 }
 
-/* ENTER KEY */
+inp.addEventListener("keydown", e => { if(e.key === "Enter") send(); });
 
-$("inp").addEventListener("keydown",e=>{
- if(e.key==="Enter")send();
-});
-
-/* QUICK COMMANDS */
-
-function quick(text){
- $("inp").value=text;
- send();
-}
-
-/* VOICE INPUT */
-
-function startVoice(){
-
- const SpeechRecognition=
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
-
- if(!SpeechRecognition){
-  alert(
-   "তোমার Browser Voice Recognition Support করছে না। Chrome ব্যবহার করে চেষ্টা করো।"
-  );
-  return;
- }
-
- const recognition=new SpeechRecognition();
-
- recognition.lang="bn-BD";
- recognition.interimResults=false;
- recognition.continuous=false;
-
- $("voiceState").textContent="● Listening";
- $("voiceText").textContent="তোমার কথা শুনছি...";
-
- recognition.onresult=function(event){
-  const text=event.results[0][0].transcript;
-
-  $("inp").value=text;
-  $("voiceText").textContent="Processing...";
+function quickAsk(q){
+  inp.value = q;
   send();
- };
-
- recognition.onerror=function(event){
-  $("voiceState").textContent="● Voice Error";
-  $("voiceText").textContent=event.error;
- };
-
- recognition.onend=function(){
-  $("voiceState").textContent="● Ready";
- };
-
- try{
-  recognition.start();
- }catch(e){
-  console.log(e);
- }
 }
-</script>
+function brainAction(){
+  const name = getMemVal(/(?:Name\s*[:=]|আমার\s*নাম)\s*([^,\n]+)/i,"MaMuN");
+  const color = getMemVal(/(?:Favorite Color|প্রিয়\s*রং)\s*[:=]?\s*([^,\n]+)/i,"Blue");
+  const msg = `🧠 Smart Brain সক্রিয়! ${name}, আপনার প্রিয় রং ${color}। মোট ${memories.length}টি স্মৃতি সংরক্ষিত আছে।`;
+  showMsg(msg, "ai");
+  speakText(msg);
+}
+function scheduleAction(){
+  showMsg("📅 Schedule: বলুন '১০ মিনিট পর পানি খেতে মনে করিয়ে দিও' — আমি রিমাইন্ডার সেট করব।","ai");
+}
+function musicAction(){
+  quickAsk("ইউটিউবে একটা গান প্লে করো");
+}
+function recall(){
+  if(!memories.length){
+    showMsg("স্যার, স্মৃতি ভল্ট খালি।","ai"); return;
+  }
+  const msg = "💾 স্যারের স্মৃতি:\n" + memories.map((m,i)=>`${i+1}. ${m}`).join("\n");
+  showMsg(msg, "ai");
+  speakText(msg);
+}
 
+// ================= মাঝের হলোগ্রাম অ্যানিমেশন (Canvas) =================
+(function initHolo(){
+  const cv = document.getElementById("holoCanvas");
+  if(!cv) return;
+  const ctx = cv.getContext("2d");
+  let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resize(){
+    const rect = cv.parentElement.getBoundingClientRect();
+    w = rect.width; h = rect.height;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const stars = Array.from({length: 40}, () => ({
+    x: Math.random(), y: Math.random(),
+    r: Math.random()*1.4 + 0.4, sp: Math.random()*0.3 + 0.1, a: Math.random()*0.7 + 0.2
+  }));
+
+  let t = 0;
+  function draw(){
+    t += 0.025;
+    const speaking = document.body.classList.contains("speaking");
+    const listening = document.body.classList.contains("listening");
+
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+
+    // নেবুলা গ্লো
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
+    g.addColorStop(0, speaking ? "rgba(56,189,248,.32)" : listening ? "rgba(253,224,71,.24)" : "rgba(14,165,233,.22)");
+    g.addColorStop(0.5, "rgba(168,85,247,.12)");
+    g.addColorStop(1, "rgba(2,6,18,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // তারার কণা
+    stars.forEach(s => {
+      s.y += s.sp * 0.0012;
+      if(s.y > 1) s.y = 0;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(186,230,253,${s.a})`;
+      ctx.fill();
+    });
+
+    // মাঝখানে হালকা হলোগ্রাম মেয়ের সিলুয়েট
+    const scale = Math.min(w, h) / 260;
+    ctx.save();
+    ctx.translate(cx, cy + 14);
+    ctx.scale(scale, scale);
+    ctx.translate(0, Math.sin(t * 1.8) * 3);
+
+    ctx.shadowBlur = speaking ? 24 : 14;
+    ctx.shadowColor = listening ? "#fde047" : "#38bdf8";
+
+    // চুল
+    ctx.fillStyle = "rgba(56,189,248,.26)";
+    ctx.beginPath(); ctx.moveTo(-32,-32); ctx.bezierCurveTo(-58,4,-48,50,-34,68); ctx.bezierCurveTo(-40,32,-28,-6,-20,-26); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(32,-32); ctx.bezierCurveTo(58,4,48,50,34,68); ctx.bezierCurveTo(40,32,28,-6,20,-26); ctx.fill();
+
+    // কাঁধ/শরীর
+    const sg = ctx.createLinearGradient(0,-10,0,75);
+    sg.addColorStop(0,"rgba(56,189,248,.65)");
+    sg.addColorStop(1,"rgba(29,78,216,.18)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.moveTo(-18,12); ctx.quadraticCurveTo(-48,24,-54,72); ctx.lineTo(54,72); ctx.quadraticCurveTo(48,24,18,12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(186,230,253,.55)"; ctx.lineWidth = 1.2; ctx.stroke();
+
+    // বুকের V
+    ctx.beginPath(); ctx.moveTo(-14,26); ctx.lineTo(0,42); ctx.lineTo(14,26);
+    ctx.strokeStyle = "rgba(224,242,254,.85)"; ctx.lineWidth = 2.6; ctx.stroke();
+
+    // গলা ও মুখ
+    ctx.fillStyle = "rgba(125,211,252,.75)";
+    ctx.fillRect(-7,-2,14,14);
+    const fg = ctx.createLinearGradient(0,-42,0,10);
+    fg.addColorStop(0,"rgba(224,242,254,.9)");
+    fg.addColorStop(1,"rgba(147,197,253,.75)");
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.ellipse(0,-20,22,26,0,0,Math.PI*2); ctx.fill();
+
+    // চুলের সামনের অংশ
+    ctx.fillStyle = "rgba(56,189,248,.72)";
+    ctx.beginPath(); ctx.arc(0,-31,25,Math.PI,0); ctx.quadraticCurveTo(13,-24,0,-28); ctx.quadraticCurveTo(-13,-24,-25,-31); ctx.fill();
+
+    // চোখ
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath(); ctx.ellipse(-8,-20,3.2,4,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(8,-20,3.2,4,0,0,Math.PI*2); ctx.fill();
+
+    // ঠোঁট
+    ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 1.8;
+    if(speaking){
+      ctx.beginPath(); ctx.ellipse(0,-6,4,2.6+Math.abs(Math.sin(t*10))*1.8,0,0,Math.PI*2);
+      ctx.fillStyle = "#0369a1"; ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(0,-9,5.5,0.2*Math.PI,0.8*Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.shadowBlur = 0;
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+showMsg("Andee AI HUD প্রস্তুত! 🎙️ Voice চাপুন অথবা লিখুন।", "ai", false);
+</script>
 </body>
 </html>
