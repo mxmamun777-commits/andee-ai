@@ -15,26 +15,32 @@ h1{margin:0;font-size:28px;letter-spacing:2px}h1 span{color:#22d3ee}.small{color
 .btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.btns button{background:#0b1d3a;color:#e0f2fe;border:1px solid #0891b2;border-radius:14px;padding:12px 4px}
 #bar{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px}#inp{flex:1;padding:15px;border-radius:25px;border:1px solid #0891b2;background:#0b1d3a;color:#fff}
 #send{width:52px;border-radius:50%;border:0;background:linear-gradient(#38bdf8,#7c3aed);color:#fff;font-size:20px}
+
+.logo{width:58px;height:58px;border:2px solid #22d3ee;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(#312e81,#0f172a);box-shadow:0 0 20px #0891b2}
+.head{display:flex;gap:12px;align-items:center}.orbit{position:absolute;left:50%;top:50%;width:330px;height:120px;border:2px solid #7c3aed;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);opacity:.55}
+.orbit2{transform:translate(-50%,-50%) rotate(14deg);border-color:#0891b2}
+.wave{display:flex;gap:3px;align-items:center}.wave i{width:4px;background:linear-gradient(#22d3ee,#a855f7);border-radius:2px;animation:blink 1s infinite alternate}
+.foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:12px}
 </style></head><body>
-<div class="card"><h1>👑 ANDEE <span>AI</span></h1><div class="small">Your Personal Bengali AI Assistant</div>
+<div class="card"><div class="head"><div class="logo">A👑</div><div><h1>ANDEE <span>AI</span></h1><div class="small">Your Personal Bengali AI Assistant</div></div></div>
 <div class="row" style="margin-top:12px"><div class="box"><b id="clock">--:--</b><br><span class="small" id="date"></span></div>
 <div class="box"><b id="batt">--%</b><br><span class="small">Battery</span></div>
 <div class="box"><b id="temp">--°C</b><br><span class="small">📍 Qatar</span></div></div></div>
 
 <div class="card" id="stage">
 <div style="display:flex;justify-content:space-between;font-size:11px"><span>SYS.ONLINE</span><span style="animation:blink 1s infinite">● REC</span><span>ANDEE v2.0</span></div>
-<div id="coreWrap"><div class="ring1"></div><div class="ring2"></div>
+<div id="coreWrap"><div class="orbit"></div><div class="orbit orbit2"></div><div class="ring1"></div><div class="ring2"></div>
 <div class="core"><b>A</b><span style="letter-spacing:3px;font-size:11px">ANDEE AI</span></div><div class="scan"></div></div>
 <div style="font-size:12px">CORE 98% &nbsp; VOICE ACTIVE &nbsp; NEURAL v4.2</div>
 <div class="msg">Hello MaMuN! 👋<br>আমি Andee AI! কীভাবে সাহায্য করতে পারি? 💙</div>
 <div id="chat"></div></div>
 
-<div class="card"><b>🧠 SMART MEMORY</b><div class="msg">Name &nbsp; <span style="float:right;color:#22d3ee">MaMuN</span></div>
+<div class="card"><b>🧠 SMART MEMORY</b><span style="float:right" class="small">View All →</span><div class="msg">Memories <span style="float:right">3</span></div><div class="msg">Name &nbsp; <span style="float:right;color:#22d3ee">MaMuN</span></div>
 <div class="msg">Favorite Color &nbsp; <span style="float:right;color:#60a5fa">● Blue</span></div></div>
-<div class="card"><b>🎙️ VOICE COMMAND</b><div class="msg">● Active &nbsp; Listening...</div></div>
+<div class="card"><b>🎙️ VOICE COMMAND</b><div class="msg">● Active &nbsp; <span class="wave"><i style="height:18px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:34px"></i><i style="height:20px"></i></span> Listening...</div></div>
 <div class="btns"><button onclick="quick('হ্যালো')">🎤<br>Voice</button><button onclick="quick('তুমি কে?')">🧠<br>Brain</button>
 <button onclick="quick('আমার নাম কী?')">⏱️<br>Recall</button><button onclick="quick('কয়টা বাজে?')">▶️<br>Demo</button></div>
-<div id="bar"><input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)"><button id="send" onclick="send()">➤</button></div>
+<div class="foot">⚡ Explore • Learn • Grow &nbsp; Made with ❤️ for You | Andee AI v2.0 &nbsp; সবার জন্য, সবসময় 👑</div><div id="bar"><input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)"><button id="send" onclick="send()">➤</button></div>
 <script>
 const WORKER_URL="https://andee-ai-backend.mxmamun777.workers.dev/chat";
 function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});date.textContent=d.toDateString()}tick();setInterval(tick,1000);
