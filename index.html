@@ -1,56 +1,801 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Andee AI v2.0</title><style>
-*{box-sizing:border-box}body{margin:0;background:#020617;color:#e0f2fe;font-family:sans-serif;padding:12px;padding-bottom:96px}
-.card{background:linear-gradient(145deg,#0b1d3a,#050b1e);border:1px solid #0891b2;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 0 18px #083344}
-.row{display:flex;gap:10px}.box{flex:1;border:1px solid #155e75;border-radius:12px;padding:10px;text-align:center}
-h1{margin:0;font-size:28px;letter-spacing:2px}h1 span{color:#22d3ee}.small{color:#94a3b8;font-size:13px}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}@keyframes scan{0%{top:8%}50%{top:88%}100%{top:8%}}@keyframes blink{50%{opacity:.2}}
-#stage{position:relative;text-align:center;overflow:hidden}
-#coreWrap{position:relative;width:240px;height:240px;margin:10px auto}
-.ring1{position:absolute;inset:0;border:2px solid #164e63;border-top-color:#22d3ee;border-radius:50%;animation:spin 5s linear infinite}
-.ring2{position:absolute;inset:18px;border:2px dashed #a855f7;border-radius:50%;animation:spinr 9s linear infinite}
-.core{position:absolute;inset:42px;border:1px solid #22d3ee;border-radius:50%;box-shadow:inset 0 0 40px #0891b2,0 0 35px #0891b2;background:radial-gradient(circle,#164e63,#020617 70%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.core b{font-size:46px;color:#fff;text-shadow:0 0 18px #22d3ee}.scan{position:absolute;left:12%;right:12%;height:2px;background:#22d3ee;box-shadow:0 0 14px #22d3ee;animation:scan 2.6s ease-in-out infinite}
-#chat{max-height:220px;overflow:auto}.msg{background:#0f2044;border:1px solid #0891b2;border-radius:12px;padding:9px;margin:7px 0}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.btns button{background:#0b1d3a;color:#e0f2fe;border:1px solid #0891b2;border-radius:14px;padding:12px 4px}
-#bar{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px}#inp{flex:1;padding:15px;border-radius:25px;border:1px solid #0891b2;background:#0b1d3a;color:#fff}
-#send{width:52px;border-radius:50%;border:0;background:linear-gradient(#38bdf8,#7c3aed);color:#fff;font-size:20px}
 
-.logo{width:58px;height:58px;border:2px solid #22d3ee;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(#312e81,#0f172a);box-shadow:0 0 20px #0891b2}
-.head{display:flex;gap:12px;align-items:center}.orbit{position:absolute;left:50%;top:50%;width:330px;height:120px;border:2px solid #7c3aed;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);opacity:.55}
-.orbit2{transform:translate(-50%,-50%) rotate(14deg);border-color:#0891b2}
-.wave{display:flex;gap:3px;align-items:center}.wave i{width:4px;background:linear-gradient(#22d3ee,#a855f7);border-radius:2px;animation:blink 1s infinite alternate}
-.foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:12px}
-</style></head><body>
-<div class="card"><div class="head"><div class="logo">A👑</div><div><h1>ANDEE <span>AI</span></h1><div class="small">Your Personal Bengali AI Assistant</div></div></div>
-<div class="row" style="margin-top:12px"><div class="box"><b id="clock">--:--</b><br><span class="small" id="date"></span></div>
-<div class="box"><b id="batt">--%</b><br><span class="small">Battery</span></div>
-<div class="box"><b id="temp">--°C</b><br><span class="small">📍 Qatar</span></div></div></div>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANDEE AI | Personal Assistant</title>
 
-<div class="card" id="stage">
-<div style="display:flex;justify-content:space-between;font-size:11px"><span>SYS.ONLINE</span><span style="animation:blink 1s infinite">● REC</span><span>ANDEE v2.0</span></div>
-<div id="coreWrap"><div class="orbit"></div><div class="orbit orbit2"></div><div class="ring1"></div><div class="ring2"></div>
-<div class="core"><b>A</b><span style="letter-spacing:3px;font-size:11px">ANDEE AI</span></div><div class="scan"></div></div>
-<div style="font-size:12px">CORE 98% &nbsp; VOICE ACTIVE &nbsp; NEURAL v4.2</div>
-<div class="msg">Hello MaMuN! 👋<br>আমি Andee AI! কীভাবে সাহায্য করতে পারি? 💙</div>
-<div id="chat"></div></div>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
 
-<div class="card"><b>🧠 SMART MEMORY</b><span style="float:right" class="small">View All →</span><div class="msg">Memories <span style="float:right">3</span></div><div class="msg">Name &nbsp; <span style="float:right;color:#22d3ee">MaMuN</span></div>
-<div class="msg">Favorite Color &nbsp; <span style="float:right;color:#60a5fa">● Blue</span></div></div>
-<div class="card"><b>🎙️ VOICE COMMAND</b><div class="msg">● Active &nbsp; <span class="wave"><i style="height:18px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:34px"></i><i style="height:20px"></i></span> Listening...</div></div>
-<div class="btns"><button onclick="quick('হ্যালো')">🎤<br>Voice</button><button onclick="quick('তুমি কে?')">🧠<br>Brain</button>
-<button onclick="quick('আমার নাম কী?')">⏱️<br>Recall</button><button onclick="quick('কয়টা বাজে?')">▶️<br>Demo</button></div>
-<div class="foot">⚡ Explore • Learn • Grow &nbsp; Made with ❤️ for You | Andee AI v2.0 &nbsp; সবার জন্য, সবসময় 👑</div><div id="bar"><input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)"><button id="send" onclick="send()">➤</button></div>
+:root{
+ --cyan:#00d9ff;
+ --blue:#087bff;
+ --purple:#a855f7;
+ --bg:#030817;
+ --panel:#08152e;
+ --white:#eaf6ff;
+}
+
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ padding:12px;
+ padding-bottom:90px;
+ overflow-x:hidden;
+}
+
+.container{
+ max-width:1200px;
+ margin:auto;
+}
+
+/* HEADER */
+
+.header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ flex-wrap:wrap;
+ padding:15px;
+ border:1px solid #087bff;
+ border-radius:18px;
+ background:linear-gradient(120deg,#101c43,#080d22);
+ box-shadow:0 0 20px #006aff44;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
+.logo{
+ width:60px;
+ height:60px;
+ border:2px solid var(--cyan);
+ border-radius:15px;
+ display:grid;
+ place-items:center;
+ font-size:35px;
+ color:var(--cyan);
+ text-shadow:0 0 15px var(--cyan);
+ box-shadow:0 0 18px #008cff77;
+}
+
+.brand h1{
+ font-size:30px;
+ font-weight:900;
+ letter-spacing:2px;
+}
+
+.brand h1 span{color:var(--cyan)}
+
+.sub{
+ font-size:12px;
+ color:#9bc5e9;
+ margin-top:5px;
+}
+
+.status{
+ color:#00ffad;
+ font-size:12px;
+}
+
+/* TOP WIDGETS */
+
+.widgets{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+ margin-top:12px;
+}
+
+.widget{
+ background:linear-gradient(140deg,#102449,#080f25);
+ border:1px solid #087bff;
+ border-radius:15px;
+ text-align:center;
+ padding:13px 5px;
+ box-shadow:0 0 15px #007bff22;
+}
+
+.widget b{
+ color:white;
+ font-size:19px;
+}
+
+.widget small{
+ display:block;
+ color:#9bb8df;
+ margin-top:5px;
+}
+
+/* MAIN GRID */
+
+.main{
+ display:grid;
+ grid-template-columns:1.05fr .95fr;
+ gap:14px;
+ margin-top:15px;
+}
+
+/* GIRL PANEL */
+
+.girl-panel{
+ min-height:470px;
+ position:relative;
+ overflow:hidden;
+ border:1px solid var(--cyan);
+ border-radius:22px;
+ background:
+ radial-gradient(ellipse at 50% 60%,#153c8a,#080d25 65%);
+ box-shadow:0 0 25px #008cff44;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+}
+
+.girl-panel:before{
+ content:"";
+ position:absolute;
+ width:280px;
+ height:280px;
+ border:2px solid #00d9ff66;
+ border-radius:50%;
+ top:35px;
+ left:50%;
+ transform:translateX(-50%);
+ box-shadow:0 0 35px #008cff66,inset 0 0 30px #008cff44;
+ animation:glow 3s infinite alternate;
+}
+
+@keyframes glow{
+ to{box-shadow:0 0 55px #a855f7,inset 0 0 40px #008cff}
+}
+
+.girl-image{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ object-position:center top;
+ z-index:1;
+}
+
+.girl-fallback{
+ position:absolute;
+ inset:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:145px;
+ opacity:.7;
+}
+
+.girl-label{
+ position:relative;
+ z-index:2;
+ padding:20px;
+ text-align:center;
+ background:linear-gradient(transparent,#030817ed);
+}
+
+.girl-label h2{
+ color:var(--cyan);
+ font-size:25px;
+ text-shadow:0 0 15px var(--cyan);
+}
+
+.girl-label p{
+ color:#dbeafe;
+ margin-top:7px;
+ font-size:13px;
+}
+
+/* RIGHT SIDE */
+
+.right{
+ display:flex;
+ flex-direction:column;
+ gap:13px;
+ min-width:0;
+}
+
+.panel{
+ background:linear-gradient(145deg,#102044,#070e22);
+ border:1px solid #087bff;
+ border-radius:19px;
+ padding:17px;
+ box-shadow:0 0 18px #006aff33;
+}
+
+.panel-title{
+ color:var(--cyan);
+ font-size:18px;
+ font-weight:bold;
+ margin-bottom:13px;
+}
+
+.welcome{
+ font-size:19px;
+ line-height:1.7;
+}
+
+.welcome span{
+ color:#ffe347;
+}
+
+.welcome p{
+ font-size:14px;
+ color:#b9c9e8;
+ margin-top:5px;
+}
+
+.memory-row{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+ padding:11px 3px;
+ border-bottom:1px solid #263b63;
+ font-size:14px;
+}
+
+.memory-row:last-child{border:0}
+
+.memory-value{
+ color:var(--cyan);
+ font-weight:bold;
+}
+
+.voice-box{
+ text-align:center;
+ padding:13px;
+ background:#07162d;
+ border-radius:13px;
+}
+
+.active{
+ display:inline-block;
+ color:#00ff9d;
+ font-size:20px;
+ font-weight:bold;
+ margin:5px;
+}
+
+.listening{
+ color:#b9c9e8;
+ margin-top:8px;
+ font-size:13px;
+}
+
+.wave{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ height:35px;
+ margin-top:10px;
+}
+
+.wave i{
+ display:block;
+ width:4px;
+ height:12px;
+ border-radius:5px;
+ background:linear-gradient(#00d9ff,#b44dff);
+ animation:wave .7s infinite alternate;
+}
+
+.wave i:nth-child(2n){animation-delay:.2s}
+.wave i:nth-child(3n){animation-delay:.4s}
+
+@keyframes wave{
+ to{height:32px}
+}
+
+/* QUICK BUTTONS */
+
+.quick{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin-top:15px;
+}
+
+.quick button{
+ min-height:95px;
+ border-radius:16px;
+ border:1px solid var(--cyan);
+ background:linear-gradient(145deg,#10264d,#090e28);
+ color:white;
+ font-size:15px;
+ font-weight:bold;
+ box-shadow:0 0 14px #007bff33;
+ cursor:pointer;
+}
+
+.quick button span{
+ display:block;
+ font-size:27px;
+ margin-bottom:6px;
+}
+
+.quick button:nth-child(2){border-color:#bb63ff}
+.quick button:nth-child(3){border-color:#00ffa6}
+.quick button:nth-child(4){border-color:#a855f7}
+
+button:active{transform:scale(.96)}
+
+/* CHAT */
+
+.chat-panel{margin-top:15px}
+
+.chatbox{
+ height:190px;
+ overflow-y:auto;
+ background:#030b1c;
+ border:1px solid #19365e;
+ border-radius:12px;
+ padding:10px;
+ margin-bottom:10px;
+}
+
+.msg{
+ max-width:90%;
+ padding:10px;
+ margin:8px 0;
+ border-radius:12px;
+ font-size:14px;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+
+.user{
+ margin-left:auto;
+ background:#16458c;
+}
+
+.ai{
+ margin-right:auto;
+ background:#25204b;
+ border:1px solid #6040a0;
+}
+
+.chat-input{
+ display:flex;
+ gap:8px;
+}
+
+.chat-input input{
+ flex:1;
+ min-width:0;
+ padding:14px;
+ border-radius:25px;
+ border:1px solid var(--cyan);
+ background:#0b1833;
+ color:white;
+ outline:none;
+}
+
+.chat-input button{
+ width:50px;
+ border:0;
+ border-radius:50%;
+ background:linear-gradient(130deg,#078cff,#a855f7);
+ color:white;
+ font-size:21px;
+}
+
+/* FOOTER */
+
+footer{
+ text-align:center;
+ color:#9ab3d7;
+ font-size:12px;
+ padding:22px 5px;
+ line-height:2;
+}
+
+/* MOBILE */
+
+@media(max-width:650px){
+ .main{grid-template-columns:1fr}
+ .girl-panel{min-height:390px}
+ .quick{grid-template-columns:repeat(2,1fr)}
+ .brand h1{font-size:24px}
+ .widgets{gap:6px}
+ .widget b{font-size:16px}
+}
+
+@media(min-width:900px){
+ .girl-panel{min-height:520px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- HEADER -->
+
+<header class="header">
+ <div class="brand">
+  <div class="logo">A👑</div>
+  <div>
+   <h1>ANDEE <span>AI</span></h1>
+   <div class="sub">Your Personal Bengali AI Assistant</div>
+  </div>
+ </div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<!-- TOP WIDGETS -->
+
+<div class="widgets">
+ <div class="widget">
+  <b id="clock">--:--</b>
+  <small id="date">Loading...</small>
+ </div>
+
+ <div class="widget">
+  <b id="battery">--%</b>
+  <small>🔋 Battery</small>
+ </div>
+
+ <div class="widget">
+  <b id="temperature">--°C</b>
+  <small>📍 Qatar Weather</small>
+ </div>
+</div>
+
+<!-- MAIN CONTENT -->
+
+<div class="main">
+
+<!-- AI GIRL -->
+
+<section class="girl-panel">
+
+ <img
+  src="ai-girl.png"
+  class="girl-image"
+  alt="Andee AI Assistant"
+  onerror="this.style.display='none'"
+ >
+
+ <div class="girl-fallback">👩🏻‍💻</div>
+
+ <div class="girl-label">
+  <h2>ANDEE AI</h2>
+  <p>Your Smart Personal Assistant 💙</p>
+ </div>
+
+</section>
+
+<!-- RIGHT PANELS -->
+
+<div class="right">
+
+<section class="panel">
+ <div class="welcome">
+  Hello <span>MaMuN!</span> 👋
+  <p>আমি Andee AI!<br>
+  কীভাবে তোমাকে সাহায্য করতে পারি? ❤️</p>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="panel-title">🧠 SMART MEMORY</div>
+
+ <div class="memory-row">
+  <span>💾 Memories</span>
+  <span class="memory-value">3</span>
+ </div>
+
+ <div class="memory-row">
+  <span>👤 Name</span>
+  <span class="memory-value">MaMuN</span>
+ </div>
+
+ <div class="memory-row">
+  <span>💙 Favorite Color</span>
+  <span class="memory-value">Blue</span>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="panel-title">🎙️ VOICE COMMAND</div>
+
+ <div class="voice-box">
+  <div class="active" id="voiceState">● Ready</div>
+  <div class="listening" id="voiceText">
+   Waiting for your command...
+  </div>
+
+  <div class="wave">
+   <i></i><i></i><i></i><i></i><i></i>
+   <i></i><i></i><i></i><i></i><i></i>
+   <i></i><i></i><i></i>
+  </div>
+
+  <button onclick="startVoice()" style="
+   margin-top:10px;padding:10px 20px;
+   border:1px solid #00d9ff;
+   border-radius:20px;
+   background:#10264d;color:white;">
+   🎤 Start Listening
+  </button>
+ </div>
+</section>
+
+</div>
+</div>
+
+<!-- QUICK BUTTONS -->
+
+<div class="quick">
+ <button onclick="startVoice()">
+  <span>🎤</span>Voice
+ </button>
+
+ <button onclick="quick('তুমি কে?')">
+  <span>🧠</span>Brain
+ </button>
+
+ <button onclick="quick('আমার নাম কী?')">
+  <span>⏱️</span>Recall
+ </button>
+
+ <button onclick="quick('হ্যালো Andee!')">
+  <span>▶️</span>Demo
+ </button>
+</div>
+
+<!-- CHAT -->
+
+<section class="panel chat-panel">
+ <div class="panel-title">💬 CHAT WITH ANDEE</div>
+
+ <div class="chatbox" id="chat">
+  <div class="msg ai">
+   হ্যালো MaMuN! আমি Andee AI। আমাকে কিছু জিজ্ঞেস করো। 😊
+  </div>
+ </div>
+
+ <div class="chat-input">
+  <input
+   id="inp"
+   placeholder="Ask ANDEE anything..."
+   autocomplete="off"
+  >
+  <button onclick="send()">➤</button>
+ </div>
+</section>
+
+<footer>
+ ⚡ Explore • Learn • Grow<br>
+ Made with ❤️ for You | Andee AI v3.0<br>
+ সবার জন্য, সবসময় 👑
+</footer>
+
+</div>
+
 <script>
-const WORKER_URL="https://andee-ai-backend.mxmamun777.workers.dev/chat";
-function tick(){const d=new Date();clock.textContent=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});date.textContent=d.toDateString()}tick();setInterval(tick,1000);
-if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>batt.textContent=Math.round(b.level*100)+'%';u();b.onlevelchange=u});
-fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m").then(r=>r.json()).then(d=>temp.textContent=Math.round(d.current.temperature_2m)+"°C ☀️").catch(()=>{});
-function add(t){const d=document.createElement('div');d.className='msg';d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
-function speak(t){try{const a=new Audio("https://andee-ai-backend.mxmamun777.workers.dev/tts?lang=bn&text="+encodeURIComponent(t.slice(0,190)));a.play()}catch(e){}}
-async function send(){const t=inp.value.trim();if(!t)return;inp.value='';add('তুমি: '+t);
-try{const r=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t})});
-const d=await r.json();const reply=d.reply||'উত্তর পাইনি';add('Andee: '+reply);speak(reply)}catch(e){add('Andee: সংযোগে সমস্যা হয়েছে')}}
-function quick(t){inp.value=t;send()}
-inp.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-</script></body></html>
+/* BACKEND SETTINGS */
+
+const WORKER_URL =
+"https://andee-ai-backend.mxmamun777.workers.dev/chat";
+
+const TTS_URL =
+"https://andee-ai-backend.mxmamun777.workers.dev/tts";
+
+const $ = id => document.getElementById(id);
+
+/* CLOCK */
+
+function updateClock(){
+ const d=new Date();
+
+ $("clock").textContent=d.toLocaleTimeString(
+  "en-GB",
+  {hour:"2-digit",minute:"2-digit"}
+ );
+
+ $("date").textContent=d.toLocaleDateString(
+  "en-GB",
+  {day:"numeric",month:"short",year:"numeric"}
+ );
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+/* BATTERY */
+
+if(navigator.getBattery){
+ navigator.getBattery().then(b=>{
+  function updateBattery(){
+   $("battery").textContent=
+   Math.round(b.level*100)+"%";
+  }
+  updateBattery();
+  b.addEventListener("levelchange",updateBattery);
+ }).catch(()=>{});
+}
+
+/* WEATHER */
+
+fetch(
+ "https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m"
+)
+.then(r=>r.json())
+.then(d=>{
+ if(d.current){
+  $("temperature").textContent=
+  Math.round(d.current.temperature_2m)+"°C";
+ }
+})
+.catch(()=>{
+ $("temperature").textContent="Unavailable";
+});
+
+/* CHAT MESSAGE */
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+
+ $("chat").appendChild(div);
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+
+/* VOICE OUTPUT */
+
+function speak(text){
+ try{
+  const audio=new Audio(
+   TTS_URL+"?lang=bn&text="+encodeURIComponent(text.slice(0,190))
+  );
+
+  audio.play().catch(e=>{
+   console.log("Voice playback unavailable",e);
+  });
+ }catch(e){
+  console.log(e);
+ }
+}
+
+/* SEND MESSAGE */
+
+let busy=false;
+
+async function send(){
+ const input=$("inp");
+ const message=input.value.trim();
+
+ if(!message || busy)return;
+
+ input.value="";
+ addMessage(message,"user");
+
+ busy=true;
+ $("voiceText").textContent="Andee is thinking...";
+
+ try{
+  const response=await fetch(WORKER_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    message:message
+   })
+  });
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status);
+  }
+
+  const data=await response.json();
+
+  const reply=
+   data.reply ||
+   data.response ||
+   data.output ||
+   data.text;
+
+  if(typeof reply!=="string" || !reply){
+   throw new Error("Invalid response");
+  }
+
+  addMessage(reply,"ai");
+  speak(reply);
+
+  $("voiceText").textContent="Response received!";
+
+ }catch(error){
+  console.error(error);
+
+  addMessage(
+   "দুঃখিত! Backend সংযোগে সমস্যা হচ্ছে। আবার চেষ্টা করো।",
+   "ai"
+  );
+
+  $("voiceText").textContent="Connection error";
+
+ }finally{
+  busy=false;
+ }
+}
+
+/* ENTER KEY */
+
+$("inp").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+/* QUICK COMMANDS */
+
+function quick(text){
+ $("inp").value=text;
+ send();
+}
+
+/* VOICE INPUT */
+
+function startVoice(){
+
+ const SpeechRecognition=
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert(
+   "তোমার Browser Voice Recognition Support করছে না। Chrome ব্যবহার করে চেষ্টা করো।"
+  );
+  return;
+ }
+
+ const recognition=new SpeechRecognition();
+
+ recognition.lang="bn-BD";
+ recognition.interimResults=false;
+ recognition.continuous=false;
+
+ $("voiceState").textContent="● Listening";
+ $("voiceText").textContent="তোমার কথা শুনছি...";
+
+ recognition.onresult=function(event){
+  const text=event.results[0][0].transcript;
+
+  $("inp").value=text;
+  $("voiceText").textContent="Processing...";
+  send();
+ };
+
+ recognition.onerror=function(event){
+  $("voiceState").textContent="● Voice Error";
+  $("voiceText").textContent=event.error;
+ };
+
+ recognition.onend=function(){
+  $("voiceState").textContent="● Ready";
+ };
+
+ try{
+  recognition.start();
+ }catch(e){
+  console.log(e);
+ }
+}
+</script>
+
+</body>
+</html>
