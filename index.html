@@ -1,59 +1,23 @@
-<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Andee AI v2.0</title><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(130% 100% at 50% 0%,#3d7fb4 0%,#265d8f 34%,#17456e 62%,#0d2f52 100%);min-height:100vh;color:#e0f2fe;font-family:sans-serif;padding:8px;padding-bottom:84px}
-.card{padding:10px;margin-bottom:8px;background:rgba(13,47,82,.55);border:1px solid rgba(160,215,250,.35);backdrop-filter:blur(6px);border-radius:16px;padding:10px;margin-bottom:8px;box-shadow:0 0 18px #083344}
-.row{display:flex;gap:10px}.box{flex:1;border:1px solid rgba(160,215,250,.3);border-radius:10px;padding:6px;font-size:13px;text-align:center}
-h1{margin:0;font-size:22px;letter-spacing:2px}h1 span{color:#22d3ee}.small{color:#bcd9ef;font-size:11px}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes spinr{to{transform:rotate(-360deg)}}@keyframes scan{0%{top:8%}50%{top:88%}100%{top:8%}}@keyframes blink{50%{opacity:.2}}
-#stage{position:relative;text-align:center;overflow:hidden}
-#coreWrap{position:relative;width:240px;height:240px;margin:10px auto}
-.ring1{position:absolute;inset:0;border:2px solid #164e63;border-top-color:#22d3ee;border-radius:50%;animation:spin 5s linear infinite}
-.ring2{position:absolute;inset:18px;border:2px dashed #a855f7;border-radius:50%;animation:spinr 9s linear infinite}
-.core{position:absolute;inset:42px;border:1px solid #22d3ee;border-radius:50%;box-shadow:inset 0 0 40px #0891b2,0 0 35px #0891b2;background:radial-gradient(circle,#164e63,#020617 70%);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.core b{font-size:46px;color:#fff;text-shadow:0 0 18px #22d3ee}.scan{position:absolute;left:12%;right:12%;height:2px;background:#22d3ee;box-shadow:0 0 14px #22d3ee;animation:scan 2.6s ease-in-out infinite}
-#chat{max-height:130px;overflow:auto}.msg{background:#0f2044;border:1px solid #0891b2;border-radius:12px;padding:9px;margin:7px 0}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.btns button{background:#0b1d3a;color:#e0f2fe;border:1px solid #0891b2;border-radius:14px;padding:12px 4px}
-#bar{position:fixed;left:10px;right:10px;bottom:10px;display:flex;gap:8px}#inp{flex:1;padding:11px;font-size:13px;border-radius:25px;border:1px solid #0891b2;background:#0b1d3a;color:#fff}
-#send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(#38bdf8,#7c3aed);color:#fff;font-size:20px}
-
-.logo{width:44px;height:44px;border:2px solid #22d3ee;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:30px;background:linear-gradient(#312e81,#0f172a);box-shadow:0 0 20px #0891b2}
-.head{display:flex;gap:12px;align-items:center}.orbit{position:absolute;left:50%;top:50%;width:330px;height:120px;border:2px solid #7c3aed;border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);opacity:.55}
-.orbit2{transform:translate(-50%,-50%) rotate(14deg);border-color:#0891b2}
-.wave{display:flex;gap:3px;align-items:center}.wave i{width:4px;background:linear-gradient(#22d3ee,#a855f7);border-radius:2px;animation:blink 1s infinite alternate}
-.foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:12px}
-
-#chat{display:flex;flex-direction:column;gap:8px;text-align:left}
-.msg.user{background:linear-gradient(135deg,#0ea5e9,#2563eb);align-self:flex-end;max-width:85%}
-.msg.ai{background:#0f2044;align-self:flex-start;max-width:85%}
-.msg a{color:#7dd3fc}
-.speak-btn{background:#334155;color:#fff;border:0;border-radius:999px;padding:6px 10px;margin-top:7px;font-size:12px}
-.top-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
-.top-actions button{border:0;border-radius:999px;color:#fff;padding:5px 7px;font-size:10px;font-weight:bold}
-#micBtn{width:44px;height:44px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#4dc3ff,#0066ff);color:#fff;font-size:20px}
-.mic-listening{background:#dc2626!important}
-#memoryModal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-#memoryModal.open{display:flex}
-.mem-card{background:#0f172a;border:1px solid rgba(56,189,248,.45);border-radius:16px;width:100%;max-width:420px;padding:16px;color:#fff}
-.mem-card textarea{width:100%;height:130px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px}
-.mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.mem-actions button{border:0;border-radius:999px;color:#fff;padding:8px 14px;font-weight:bold}
-
-body{padding:0;overflow:hidden}
-body>.card:first-child{display:none}
-#stage{background:transparent;border:0;box-shadow:none;margin:0;padding:0;backdrop-filter:none}
-#stage>div:first-child{display:none}
-#stage .msg,#chat,#bar{display:none!important}
-#cloudStatus{position:fixed;left:0;right:0;bottom:36px;text-align:center}
-
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;padding:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#0a2a4d 0%,#061a33 45%,#030b1c 100%);color:#dff2ff;font-family:system-ui,sans-serif}
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Andee AI v2.0</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,#0a2a4d 0%,#061a33 45%,#030b1c 100%)}
 .wrap{height:100dvh;display:flex;flex-direction:column;padding:10px 12px 6px;gap:8px}
 .hd{display:flex;align-items:center;gap:10px}
 .logoA{width:42px;height:42px;border:2px solid #38bdf8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#7dd3fc;box-shadow:0 0 14px rgba(56,189,248,.55)}
 .hd h1{margin:0;font-size:17px;letter-spacing:4px;font-weight:400}
 .hd small{letter-spacing:2px;font-size:8px;color:#9fc6e8}
 .hd .sp{flex:1}
-.icobtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(125,211,252,.5);background:rgba(10,35,65,.6);font-size:18px;color:#fff}
+.icobtn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(125,211,252,.5);background:rgba(10,35,65,.6);font-size:18px;color:#fff;cursor:pointer}
+.icobtn.on{border-color:#22d3ee;color:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.85);animation:wakePulse 1.8s infinite}
+@keyframes wakePulse{0%,100%{box-shadow:0 0 10px rgba(34,211,238,.5)}50%{box-shadow:0 0 22px rgba(34,211,238,1)}}
 .cards{display:grid;grid-template-columns:1.25fr .9fr 1.1fr;gap:8px}
 .card2{border:1px solid rgba(125,211,252,.35);border-radius:14px;background:rgba(8,30,58,.55);padding:9px 11px;box-shadow:inset 0 0 18px rgba(14,80,140,.35)}
 #clock{font-size:27px;font-weight:300}
@@ -65,71 +29,146 @@ body{margin:0;padding:0;overflow:hidden;background:radial-gradient(120% 90% at 5
 .side div{font-size:9px;color:#b9d9f2;line-height:1.5}.side b{font-size:12px;color:#fff}
 .centre{position:relative}
 .tag{position:absolute;border:1px solid rgba(125,211,252,.35);border-radius:9px;padding:5px 8px;font-size:8px;letter-spacing:1px;color:#b9d9f2;background:rgba(8,30,58,.5);z-index:2;line-height:1.6}
-#cloudWrap{position:absolute;inset:0}
+#cloudWrap{position:absolute;inset:0;cursor:pointer}
 .listen{text-align:center;font-size:13px;color:#e6f4ff}
 .listen small{display:block;color:#7dd3fc;font-size:12px;margin-top:2px}
 .btns4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;color:#cfe9fb}
-.btns4 button{width:56px;height:56px;border-radius:50%;border:1px solid rgba(125,211,252,.55);background:radial-gradient(circle at 35% 30%,#123a66,#071a33);font-size:23px;box-shadow:0 0 14px rgba(56,189,248,.35)}
+.btns4 button{width:56px;height:56px;border-radius:50%;border:1px solid rgba(125,211,252,.55);background:radial-gradient(circle at 35% 30%,#123a66,#071a33);font-size:23px;box-shadow:0 0 14px rgba(56,189,248,.35);cursor:pointer}
 .bar2{display:flex;gap:8px;align-items:center;border:1px solid rgba(125,211,252,.4);border-radius:999px;padding:5px 5px 5px 16px;background:rgba(8,30,58,.55)}
 .bar2 input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:13px}
-#send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff;font-size:18px}
+#send{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(145deg,#38bdf8,#0284c7);color:#fff;font-size:18px;cursor:pointer}
 .nav{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:10px;color:#b9d9f2;align-items:center}
-.nav .midA{width:52px;height:52px;margin:0 auto;border:2px solid #38bdf8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#7dd3fc;box-shadow:0 0 16px rgba(56,189,248,.6)}
-.nav button{background:none;border:0;color:#b9d9f2;font-size:11px}
-
-#inp{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important}
-#cloudStatus{position:static!important}
-.bar2 input{border:0!important;background:transparent!important}
-</style></head><body>
+.nav .midA{width:52px;height:52px;margin:0 auto;border:2px solid #38bdf8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#7dd3fc;box-shadow:0 0 16px rgba(56,189,248,.6);cursor:pointer}
+.nav button{background:none;border:0;color:#b9d9f2;font-size:11px;cursor:pointer}
+#memoryModal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
+#memoryModal.open{display:flex}
+.mem-card{background:#0f172a;border:1px solid rgba(56,189,248,.45);border-radius:16px;width:100%;max-width:420px;padding:16px;color:#fff}
+.mem-card h3{margin:0 0 6px;color:#7dd3fc}
+.mem-card p{margin:0 0 8px;font-size:12px;color:#94a3b8}
+.mem-card textarea{width:100%;height:130px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px;outline:none}
+.mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.mem-actions button{border:0;border-radius:999px;color:#fff;padding:8px 14px;font-weight:700;font-size:12px;cursor:pointer}
+</style>
+</head>
+<body>
 <div class="wrap">
-<div class="hd"><div class="logoA">A</div><div><h1>ANDEE AI</h1><small>INTELLIGENT ASSISTANT</small></div><div class="sp"></div>
-<button class="icobtn" onclick="toggleVoice()">🔊</button><button class="icobtn" onclick="openMemory()">🧠</button></div>
-<div class="cards">
-<div class="card2"><div id="clock">--:--</div><div class="sub" id="date"></div><div class="sub">📍 Doha, Qatar</div></div>
-<div class="card2" style="text-align:center"><div class="ring" id="battRing"><b id="batt">--%</b><span>BATTERY</span></div><div class="sub">⚡ Battery</div></div>
-<div class="card2"><div class="sub">📍 Doha</div><div style="font-size:24px;font-weight:300"><span id="temp">--°C</span> <span style="font-size:11px;color:#b9d9f2">Clear</span></div><div class="sub">Today &nbsp; Wed &nbsp; Thu</div></div>
+  <div class="hd">
+    <div class="logoA">A</div>
+    <div><h1>ANDEE AI</h1><small>INTELLIGENT ASSISTANT</small></div>
+    <div class="sp"></div>
+    <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Andee ওয়েক-ওয়ার্ড">👂</button>
+    <button class="icobtn" onclick="toggleVoice()" title="Voice ON/OFF">🔊</button>
+    <button class="icobtn" onclick="openMemory()" title="স্মৃতি">🧠</button>
+  </div>
+
+  <div class="cards">
+    <div class="card2">
+      <div id="clock">--:--</div>
+      <div class="sub" id="date"></div>
+      <div class="sub">📍 Doha, Qatar</div>
+    </div>
+    <div class="card2" style="text-align:center">
+      <div class="ring" id="battRing"><b id="batt">--%</b><span>BATTERY</span></div>
+      <div class="sub">⚡ Battery</div>
+    </div>
+    <div class="card2">
+      <div class="sub">📍 Doha</div>
+      <div style="font-size:24px;font-weight:300"><span id="temp">--°C</span> <span style="font-size:11px;color:#b9d9f2">Clear</span></div>
+      <div class="sub">Today &nbsp; Wed &nbsp; Thu</div>
+    </div>
+  </div>
+
+  <div class="mid">
+    <div class="side">
+      <div>🧠<br><b id="memCount">0</b><br>MEMORIES</div>
+      <div>⚡<br><b>Learning</b><br>BRAIN CORE</div>
+      <div>💡<br><b>BN</b><br>LANGUAGE</div>
+    </div>
+    <div class="centre">
+      <div class="tag" style="top:2px;left:2px">CORE<br>98%</div>
+      <div class="tag" style="top:2px;right:2px">VOICE<br>● ACTIVE</div>
+      <div class="tag" style="bottom:2px;left:2px">NEURAL<br>v4.2</div>
+      <div class="tag" style="bottom:2px;right:2px">MEMORY<br>SYNC</div>
+      <div id="cloudWrap"><canvas id="cloudCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+    </div>
+    <div class="side">
+      <div>📶<br><b>5G</b><br>NETWORK</div>
+      <div>🎙️<br><b>BN/EN</b><br>VOICE</div>
+      <div>🛡️<br><b>Secure</b><br>SYNC</div>
+    </div>
+  </div>
+
+  <div class="listen">● <span id="cloudStatus">STANDBY</span><small id="listenSub">মাইকে বলুন বা নিচে লিখুন</small></div>
+
+  <div class="btns4">
+    <div><button onclick="toggleMic()">🎤</button><br>Voice</div>
+    <div><button onclick="openMemory()">🧠</button><br>Learn Brain</div>
+    <div><button onclick="quick('আমার নাম কী?')">💡</button><br>Recall</div>
+    <div><button onclick="quick('তুমি কে?')">🤖</button><br>Demo</div>
+  </div>
+
+  <div class="bar2">
+    <input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)">
+    <button id="send" onclick="send()">➤</button>
+  </div>
+
+  <div class="nav">
+    <div onclick="quick('হ্যালো Andee')">🏠<br>Home</div>
+    <div onclick="openMemory()">🧠<br>Brain</div>
+    <div class="midA" onclick="toggleMic()">A</div>
+    <div onclick="quick('এখন সময় কত?')">🕐<br>Time</div>
+    <div><button id="langBtn" onclick="cycleLang()">🌐 বাংলা</button></div>
+  </div>
 </div>
-<div class="mid">
-<div class="side"><div>🧠<br><b id="memCount">0</b><br>MEMORIES</div><div>⚡<br><b>Learning</b><br>BRAIN CORE</div><div>💡<br><b>BN</b><br>LANGUAGE</div></div>
-<div class="centre">
-<div class="tag" style="top:2px;left:2px">CORE<br>98%</div>
-<div class="tag" style="top:2px;right:2px">VOICE<br>● ACTIVE</div>
-<div class="tag" style="bottom:2px;left:2px">NEURAL<br>v4.2</div>
-<div class="tag" style="bottom:2px;right:2px">MEMORY<br>SYNC</div>
-<div id="cloudWrap"><canvas id="cloudCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+
+<div style="display:none">
+  <span id="statusText"></span>
+  <button id="hfToggle" onclick="toggleHF()"></button>
+  <button id="voiceToggle" onclick="toggleVoice()"></button>
+  <div id="chat"></div>
+  <button id="micBtn" onclick="toggleMic()"></button>
 </div>
-<div class="side"><div>📶<br><b>5G</b><br>NETWORK</div><div>🎙️<br><b>BN/EN</b><br>VOICE</div><div>🛡️<br><b>Secure</b><br>SYNC</div></div>
+
+<div id="memoryModal">
+  <div class="mem-card">
+    <h3>🧠 Andee-র স্থায়ী স্মৃতি</h3>
+    <p>প্রতি লাইনে একটি তথ্য লিখুন। চ্যাট মুছলেও মনে রাখবে।</p>
+    <textarea id="memoryInput" placeholder="এখানে স্মৃতি লিখুন..."></textarea>
+    <div class="mem-actions">
+      <button style="background:#475569" onclick="closeMemory()">বন্ধ</button>
+      <button style="background:#dc2626" onclick="clearMemory()">সব মুছুন</button>
+      <button style="background:#16a34a" onclick="saveMemory()">সেভ করুন</button>
+    </div>
+  </div>
 </div>
-<div class="listen">● <span id="cloudStatus">STANDBY</span><small>মাইকে বলুন বা নিচে লিখুন</small></div>
-<div class="btns4">
-<div><button onclick="toggleMic()">🎤</button><br>Voice</div>
-<div><button onclick="openMemory()">🧠</button><br>Learn Brain</div>
-<div><button onclick="quick('তুমি কে?')">💡</button><br>Recall</div>
-<div><button onclick="quick('কয়টা বাজে?')">🤖</button><br>Demo</div>
-</div>
-<div class="bar2"><input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)"><button id="send" onclick="send()">➤</button></div>
-<div class="nav"><div>🏠<br>Home</div><div>🧠<br>Brain</div><div class="midA" onclick="toggleMic()">A</div><div>🕐<br>Time</div><div><button id="langBtn" onclick="cycleLang()">🌐 বাংলা</button></div></div>
-</div>
-<div style="display:none"><span id="statusText"></span><button id="hfToggle" onclick="toggleHF()"></button><button id="voiceToggle" onclick="toggleVoice()"></button><div id="chat"></div><button id="micBtn" onclick="toggleMic()"></button></div>
-<div id="memoryModal"><div class="mem-card"><h3>🧠 Andee-র স্থায়ী স্মৃতি</h3><p>প্রতি লাইনে একটি তথ্য লিখুন। চ্যাট মুছলেও মনে রাখবে।</p><textarea id="memoryInput" placeholder="এখানে স্মৃতি লিখুন..."></textarea><div class="mem-actions"><button style="background:#475569" onclick="closeMemory()">বন্ধ</button><button style="background:#dc2626" onclick="clearMemory()">সব মুছুন</button><button style="background:#16a34a" onclick="saveMemory()">সেভ করুন</button></div></div></div><script>
+
+<script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
-const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত — বিকেলকে কখনো রাত বলবে না। সময় সংখ্যায় না লিখে কথায় লিখবে, যেমন বিকেল তিনটা আঠারো মিনিট।\n\n";
-const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- যদি স্যার রিমাইন্ডার বা অ্যালার্ম চান, শেষে ট্যাগ দেবে: [ALARM:মিনিটসংখ্যা:বিষয়]\n- যদি ব্যাটারি চেক করতে বলেন, শেষে ট্যাগ দেবে: [ACTION:BATTERY]\n- যদি ইউটিউব/হোয়াটসঅ্যাপ/ক্রোম/টেমু খুলতে বলেন, শেষে ট্যাগ দেবে: [ACTION:OPEN:youtube] বা [ACTION:OPEN:whatsapp] বা [ACTION:OPEN:chrome] বা [ACTION:OPEN:temu]\n- যদি ইউটিউবে কোনো গান/ভিডিও চালাতে বা খুঁজতে বলেন, শেষে ট্যাগ দেবে: [ACTION:YOUTUBE_SEARCH:গান বা ভিডিওর নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে, নাহলে দেবে না।\n\n";
+const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত।\n\n";
+const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- রিমাইন্ডার: [ALARM:মিনিটসংখ্যা:বিষয়]\n- ব্যাটারি: [ACTION:BATTERY]\n- অ্যাপ ওপেন: [ACTION:OPEN:youtube] বা whatsapp / chrome / temu\n- ইউটিউবে গান/ভিডিও: [ACTION:YOUTUBE_SEARCH:গানের নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে।\n\n";
+
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
 let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
 const chatBox = document.getElementById("chat");
 const statusText = document.getElementById("statusText");
 const micBtn = document.getElementById("micBtn");
 const langBtn = document.getElementById("langBtn");
+const cloudStatusEl = document.getElementById("cloudStatus");
+const listenSubEl = document.getElementById("listenSub");
+const wakeBtn = document.getElementById("wakeBtn");
+
 let voiceEnabled = true, handsFreeEnabled = true;
-let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0, currentRec = null;
-let currentAudio = null, speakSession = 0;
+let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0;
+let currentRec = null, currentAudio = null, speakSession = 0;
+let wakeMode = false, wakeListening = false, wakeRestartTimer = null, wakeRec = null;
+
 const LANG_MODES = [
   { code: "bn-BD", label: "🌐 বাংলা", prefix: "bn" },
   { code: "en-IN", label: "🌐 English", prefix: "en" },
   { code: "hi-IN", label: "🌐 हिंदी", prefix: "hi" }
 ];
 let langIndex = 0;
+
 function cycleLang() {
   langIndex = (langIndex + 1) % LANG_MODES.length;
   langBtn.innerText = LANG_MODES[langIndex].label;
@@ -140,7 +179,16 @@ function getLangInfo(text) {
   if (/[\u0900-\u097F]/.test(text)) return { tts: "hi", stt: "hi-IN", prefix: "hi" };
   return { tts: "en", stt: "en-IN", prefix: "en" };
 }
-history.forEach(m => showMsg(m.text, m.type));
+
+function updateListenUI(){
+  if(isSpeaking){ cloudStatusEl.textContent = "SPEAKING"; listenSubEl.textContent = "Andee উত্তর দিচ্ছে..."; }
+  else if(isThinking){ cloudStatusEl.textContent = "THINKING"; listenSubEl.textContent = "একটু অপেক্ষা করুন..."; }
+  else if(isListening){ cloudStatusEl.textContent = "LISTENING"; listenSubEl.textContent = "বলুন স্যার, শুনছি..."; }
+  else if(wakeMode){ cloudStatusEl.textContent = "WAKE MODE"; listenSubEl.textContent = '👂 বলুন "হেই এন্ডি"'; }
+  else { cloudStatusEl.textContent = "STANDBY"; listenSubEl.textContent = "মাইকে বলুন বা নিচে লিখুন"; }
+}
+
+history.forEach(m => showMsg(m.text, m.type, false));
 function formatLinks(raw) {
   let t = raw.replace(/\*\*/g,"").replace(/`/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   t = t.replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -151,7 +199,7 @@ function formatLinks(raw) {
   });
   return t;
 }
-function showMsg(text, type) {
+function showMsg(text, type, save = true) {
   const div = document.createElement("div");
   div.className = "msg " + type;
   const content = document.createElement("div");
@@ -166,6 +214,12 @@ function showMsg(text, type) {
   }
   chatBox.appendChild(div);
   chatBox.scrollTop = chatBox.scrollHeight;
+  while(chatBox.children.length > 4) chatBox.removeChild(chatBox.firstChild);
+  if(save){
+    history.push({ text, type });
+    if(history.length > 20) history.shift();
+    localStorage.setItem("chat_save", JSON.stringify(history));
+  }
 }
 function clearChat() {
   localStorage.removeItem("chat_save");
@@ -173,13 +227,13 @@ function clearChat() {
   chatBox.innerHTML = "";
   stopMic(false);
   stopSpeaking();
-  statusText.innerText = "● ANDEE AI ONLINE";
 }
 function openMemory(){ document.getElementById("memoryInput").value = memory.join("\n"); document.getElementById("memoryModal").classList.add("open"); }
 function closeMemory(){ document.getElementById("memoryModal").classList.remove("open"); }
 function saveMemory(){
   memory = document.getElementById("memoryInput").value.split("\n").map(x=>x.trim()).filter(Boolean).slice(0,30);
   localStorage.setItem("andee_memory", JSON.stringify(memory));
+  document.getElementById("memCount").textContent = memory.length;
   closeMemory();
 }
 function clearMemory(){
@@ -187,6 +241,7 @@ function clearMemory(){
     memory = [];
     localStorage.removeItem("andee_memory");
     document.getElementById("memoryInput").value = "";
+    document.getElementById("memCount").textContent = "0";
   }
 }
 function autoExtractMemory(text) {
@@ -197,6 +252,7 @@ function autoExtractMemory(text) {
         memory.push(text.trim());
         if (memory.length > 30) memory.shift();
         localStorage.setItem("andee_memory", JSON.stringify(memory));
+        document.getElementById("memCount").textContent = memory.length;
       }
       break;
     }
@@ -215,6 +271,7 @@ function toggleHF() {
   b.classList.toggle("off", !handsFreeEnabled);
   if (!handsFreeEnabled) stopMic(false);
 }
+
 function stopSpeaking() {
   speakSession++;
   if (currentAudio) {
@@ -223,9 +280,8 @@ function stopSpeaking() {
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   isSpeaking = false;
-  
-  document.body.classList.remove("speaking");
   statusText.innerText = voiceEnabled ? "● ANDEE AI ONLINE" : "● VOICE OFF";
+  updateListenUI();
 }
 function dedupeReply(raw) {
   let r = raw.replace(/\*\*/g, "").replace(/`/g, "").trim();
@@ -277,7 +333,7 @@ function chooseBestVoice(prefix) {
     const l = (v.lang || "").toLowerCase();
     if (prefix === "bn") return l.startsWith("bn");
     if (prefix === "hi") return l.startsWith("hi");
-    return l.startsWith("en-in") || l.startsWith("en-gb") || l.startsWith("en-us") || l.startsWith("en");
+    return l.startsWith("en");
   });
   if (!cands.length) return null;
   const score = v => {
@@ -300,13 +356,9 @@ function fallbackWebSpeech(text, onDone) {
   const info = getLangInfo(text);
   const v = chooseBestVoice(info.prefix);
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = info.stt;
-  u.pitch = 1.0;
-  u.rate = 1.05;
-  u.volume = 1;
+  u.lang = info.stt; u.pitch = 1.0; u.rate = 1.05; u.volume = 1;
   if (v) u.voice = v;
-  u.onend = onDone;
-  u.onerror = onDone;
+  u.onend = onDone; u.onerror = onDone;
   window.speechSynthesis.speak(u);
 }
 function speakText(text) {
@@ -318,17 +370,17 @@ function speakText(text) {
   const info = getLangInfo(clean);
   const chunks = splitText(clean, 110);
   isSpeaking = true;
-  
   document.body.classList.add("speaking");
   statusText.innerText = "✦ SPEAKING...";
+  updateListenUI();
   let idx = 0;
   function playNext() {
     if (session !== speakSession) return;
     if (idx >= chunks.length) {
       isSpeaking = false;
-      
       document.body.classList.remove("speaking");
       statusText.innerText = "● ANDEE AI ONLINE";
+      updateListenUI();
       onReplyFinished();
       return;
     }
@@ -346,9 +398,9 @@ function speakText(text) {
       fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
         if (session !== speakSession) return;
         isSpeaking = false;
-        
         document.body.classList.remove("speaking");
         statusText.innerText = "● ANDEE AI ONLINE";
+        updateListenUI();
         onReplyFinished();
       });
     };
@@ -363,10 +415,125 @@ function clearChatBubbles(){
 }
 function onReplyFinished() {
   setTimeout(clearChatBubbles, 1200);
-  if (handsFreeEnabled && !userStopped && !isThinking) setTimeout(() => voiceInput(true), 750);
+  isThinking = false;
+  updateListenUI();
+  if (wakeMode && !isSpeaking && !isListening) {
+    setTimeout(startWakeListener, 800);
+  } else if (handsFreeEnabled && !userStopped && !isThinking) {
+    setTimeout(() => voiceInput(true), 750);
+  }
 }
+
+// ===== Hey Andee ওয়েক-ওয়ার্ড =====
+const WAKE_RE = /(হেই|হেয়|হে|hey|hei|hi|ok|ওকে)\s*(এন্ডি|অ্যান্ডি|এন্ডী|এন্ডে|এন্দি|andee|andi|এন্ডি\s*এআই)|(^|[\s,.!?।])(এন্ডি|অ্যান্ডি|andee)(?=[\s,.!?।]|$)/i;
+
+function playWakeBeep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.14, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.22);
+  }catch(e){}
+}
+
+function toggleWakeMode(){
+  wakeMode = !wakeMode;
+  wakeBtn.classList.toggle("on", wakeMode);
+  clearTimeout(wakeRestartTimer);
+  if(wakeMode){ updateListenUI(); startWakeListener(); }
+  else { stopWakeListener(); updateListenUI(); }
+}
+function stopWakeListener(){
+  wakeListening = false;
+  clearTimeout(wakeRestartTimer);
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
+    try{ Capacitor.Plugins.SpeechRecognition.stop(); }catch(e){}
+  }
+  if(wakeRec){ wakeRec._manual = true; try{ wakeRec.abort(); }catch(e){} wakeRec = null; }
+}
+function handleWakeTranscript(txt){
+  const t = (txt || "").trim();
+  if(!t) return false;
+  const m = t.match(WAKE_RE);
+  if(!m) return false;
+  playWakeBeep();
+  const rest = t.replace(WAKE_RE, "").replace(/^[,.\s!?।]+/, "").trim();
+  stopWakeListener();
+  if(rest.length > 2){
+    document.getElementById("inp").value = rest;
+    send();
+  } else {
+    updateListenUI();
+    setTimeout(() => voiceInput(false), 320);
+  }
+  return true;
+}
+async function startWakeListener(){
+  if(!wakeMode || isSpeaking || isThinking || isListening || wakeListening) return;
+
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
+    const SR = Capacitor.Plugins.SpeechRecognition;
+    try{
+      const perm = await SR.checkPermissions();
+      if(perm.speechRecognition !== "granted"){
+        const req = await SR.requestPermissions();
+        if(req.speechRecognition !== "granted") throw new Error("no perm");
+      }
+      wakeListening = true;
+      if(SR.removeAllListeners) SR.removeAllListeners();
+      SR.addListener("partialResults", (data) => {
+        if(!wakeMode || isSpeaking || isListening) return;
+        const matches = data && data.matches ? data.matches : [];
+        if(matches.length && matches[0]){
+          if(handleWakeTranscript(matches[0])){
+            try{ SR.stop(); }catch(e){}
+          }
+        }
+      });
+      await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: true, popup: false });
+      wakeListening = false;
+      if(wakeMode && !isSpeaking && !isThinking && !isListening){
+        wakeRestartTimer = setTimeout(startWakeListener, 700);
+      }
+    }catch(e){
+      wakeListening = false;
+      if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1400);
+    }
+    return;
+  }
+
+  const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!S) return;
+  const r = new S(); wakeRec = r;
+  r.lang = LANG_MODES[langIndex].code;
+  r.continuous = true;
+  r.interimResults = true;
+  r.onstart = () => { wakeListening = true; };
+  r.onresult = (e) => {
+    if(!wakeMode || isSpeaking || isListening) return;
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const txt = e.results[i][0].transcript;
+      if(handleWakeTranscript(txt)){
+        try{ r.stop(); }catch(err){}
+        break;
+      }
+    }
+  };
+  r.onerror = () => { wakeListening = false; if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1400); };
+  r.onend = () => {
+    wakeListening = false;
+    if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 700);
+  };
+  try{ r.start(); }catch(e){ wakeRestartTimer = setTimeout(startWakeListener, 1400); }
+}
+
+// ===== সাধারণ মাইক =====
 function toggleMic() {
   if (isListening) { stopMic(true); return; }
+  if (wakeMode) stopWakeListener();
   userStopped = false; noSpeechCount = 0; voiceInput(false);
 }
 function stopMic(mark) {
@@ -375,11 +542,14 @@ function stopMic(mark) {
     try { Capacitor.Plugins.SpeechRecognition.stop(); } catch(e){}
   }
   if (currentRec) { currentRec._manual = true; try { currentRec.abort(); } catch(e){} }
-  isListening = false; micBtn.classList.remove("mic-listening");
+  isListening = false;
+  micBtn.classList.remove("mic-listening");
+  updateListenUI();
 }
 async function voiceInput(auto = false) {
   if (auto && (!handsFreeEnabled || userStopped)) return;
   if (isListening || isThinking || isSpeaking) return;
+
   if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) {
     const SR = Capacitor.Plugins.SpeechRecognition;
     try {
@@ -387,6 +557,7 @@ async function voiceInput(auto = false) {
       isListening = true;
       micBtn.classList.add("mic-listening");
       statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ","") + ")...";
+      updateListenUI();
       const perm = await SR.checkPermissions();
       if (perm.speechRecognition !== "granted") {
         const req = await SR.requestPermissions();
@@ -396,6 +567,7 @@ async function voiceInput(auto = false) {
       isListening = false;
       micBtn.classList.remove("mic-listening");
       statusText.innerText = "● ANDEE AI ONLINE";
+      updateListenUI();
       const matches = res && res.matches ? res.matches : [];
       if (matches.length > 0 && matches[0].trim()) {
         document.getElementById("inp").value = matches[0];
@@ -403,54 +575,52 @@ async function voiceInput(auto = false) {
       } else if (auto && handsFreeEnabled && !userStopped) {
         noSpeechCount++;
         if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200);
+      } else if (wakeMode && !isSpeaking && !isThinking) {
+        setTimeout(startWakeListener, 800);
       }
     } catch (e) {
       isListening = false;
       micBtn.classList.remove("mic-listening");
       statusText.innerText = "● ANDEE AI ONLINE";
+      updateListenUI();
       if (!auto) alert("মাইক সমস্যা: " + (e.message || e));
+      if (wakeMode) setTimeout(startWakeListener, 1000);
     }
     return;
   }
+
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!S) { if (!auto) alert("Voice Input সাপোর্ট নেই"); return; }
   const r = new S(); currentRec = r;
   r.lang = LANG_MODES[langIndex].code;
   r.interimResults = false;
-  r.onstart = () => { isListening = true; micBtn.classList.add("mic-listening"); statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ","") + ")..."; };
+  r.onstart = () => { isListening = true; micBtn.classList.add("mic-listening"); statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ","") + ")..."; updateListenUI(); };
   r.onresult = (e) => { isListening = false; micBtn.classList.remove("mic-listening"); document.getElementById("inp").value = e.results[0][0].transcript; send(); };
-  r.onerror = () => { isListening = false; micBtn.classList.remove("mic-listening"); if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); } };
-  r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); };
+  r.onerror = () => {
+    isListening = false; micBtn.classList.remove("mic-listening"); updateListenUI();
+    if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); }
+    else if (wakeMode) setTimeout(startWakeListener, 1000);
+  };
+  r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); updateListenUI(); };
   try { r.start(); } catch(e){}
 }
+
+// ===== অ্যাকশন ও লোকাল কমান্ড =====
 async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
-  if (!AL) {
-    window.location.href = urls[0] || fallbackBrowser;
-    return true;
-  }
+  if (!AL) { window.location.href = urls[0] || fallbackBrowser; return true; }
   for (const u of urls) {
-    try {
-      const can = await AL.canOpenUrl({ url: u });
-      if (can && can.value) { await AL.openUrl({ url: u }); return true; }
-    } catch (e) {}
+    try { const can = await AL.canOpenUrl({ url: u }); if (can && can.value) { await AL.openUrl({ url: u }); return true; } } catch (e) {}
   }
-  for (const u of urls) {
-    try { await AL.openUrl({ url: u }); return true; } catch (e) {}
-  }
-  if (fallbackBrowser) {
-    try { await AL.openUrl({ url: fallbackBrowser }); }
-    catch (e) { window.open(fallbackBrowser, "_blank"); }
-  }
+  for (const u of urls) { try { await AL.openUrl({ url: u }); return true; } catch (e) {} }
+  if (fallbackBrowser) { try { await AL.openUrl({ url: fallbackBrowser }); } catch (e) { window.open(fallbackBrowser, "_blank"); } }
   return false;
 }
 async function handlePhoneActions(rawReply) {
-  let reply = rawReply;
-  const extras = [];
+  let reply = rawReply; const extras = [];
   const alarmMatch = reply.match(/\[ALARM:(\d+):([^\]]+)\]/i);
   if (alarmMatch) {
-    const minutes = parseInt(alarmMatch[1], 10);
-    const msg = alarmMatch[2].trim();
+    const minutes = parseInt(alarmMatch[1], 10), msg = alarmMatch[2].trim();
     reply = reply.replace(alarmMatch[0], "").trim();
     try {
       const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
@@ -468,8 +638,7 @@ async function handlePhoneActions(rawReply) {
       const Dev = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Device;
       if (Dev) {
         const info = await Dev.getBatteryInfo();
-        const pct = Math.round((info.batteryLevel || 0) * 100);
-        extras.push(`🔋 ব্যাটারি: ${pct}% (${info.isCharging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
+        extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel || 0) * 100)}% (${info.isCharging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
       } else if (navigator.getBattery) {
         const b = await navigator.getBattery();
         extras.push(`🔋 ব্যাটারি: ${Math.round(b.level * 100)}% (${b.charging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
@@ -498,69 +667,49 @@ async function handlePhoneActions(rawReply) {
   }
   return { reply: reply.trim(), extras };
 }
-
-
-// 📱 সব অ্যাপ খোলার তালিকা: নাম বললেই প্যাকেজ ধরে খুলবে
 const APP_PACKAGES = {
-  "whatsapp":"com.whatsapp","হোয়াটসঅ্যাপ":"com.whatsapp",
-  "youtube":"com.google.android.youtube","ইউটিউব":"com.google.android.youtube",
-  "temu":"com.einnovation.temu","টেমু":"com.einnovation.temu",
-  "chrome":"com.android.chrome","ক্রোম":"com.android.chrome",
-  "facebook":"com.facebook.katana","ফেসবুক":"com.facebook.katana",
-  "messenger":"com.facebook.orca","মেসেঞ্জার":"com.facebook.orca",
-  "instagram":"com.instagram.android","ইনস্টাগ্রাম":"com.instagram.android",
-  "tiktok":"com.zhiliaoapp.musically","টিকটক":"com.zhiliaoapp.musically",
-  "telegram":"org.telegram.messenger","টেলিগ্রাম":"org.telegram.messenger",
-  "gmail":"com.google.android.gm","জিমেইল":"com.google.android.gm",
-  "maps":"com.google.android.apps.maps","ম্যাপ":"com.google.android.apps.maps",
-  "camera":"com.android.camera","ক্যামেরা":"com.android.camera",
-  "gallery":"com.google.android.apps.photos","গ্যালারি":"com.google.android.apps.photos",
-  "photos":"com.google.android.apps.photos","ফটো":"com.google.android.apps.photos",
-  "settings":"com.android.settings","সেটিংস":"com.android.settings",
-  "play store":"com.android.vending","প্লে স্টোর":"com.android.vending",
-  "clash of clans":"com.supercell.clashofclans","ক্ল্যাশ":"com.supercell.clashofclans",
-  "pubg":"com.tencent.ig","পাবজি":"com.tencent.ig",
-  "free fire":"com.dts.freefireth","ফ্রি ফায়ার":"com.dts.freefireth",
-  "imo":"com.imo.android.imoim","ইমো":"com.imo.android.imoim",
-  "chatgpt":"com.openai.chatgpt","চ্যাটজিপিটি":"com.openai.chatgpt",
-  "spotify":"com.spotify.music","স্পটিফাই":"com.spotify.music",
-  "calculator":"com.google.android.calculator","ক্যালকুলেটর":"com.google.android.calculator",
-  "clock":"com.google.android.deskclock","ঘড়ি":"com.google.android.deskclock",
-  "files":"com.google.android.apps.nbu.files","ফাইল":"com.google.android.apps.nbu.files"
+  "whatsapp":"com.whatsapp","হোয়াটসঅ্যাপ":"com.whatsapp","youtube":"com.google.android.youtube","ইউটিউব":"com.google.android.youtube",
+  "temu":"com.einnovation.temu","টেমু":"com.einnovation.temu","chrome":"com.android.chrome","ক্রোম":"com.android.chrome",
+  "facebook":"com.facebook.katana","ফেসবুক":"com.facebook.katana","messenger":"com.facebook.orca","মেসেঞ্জার":"com.facebook.orca",
+  "instagram":"com.instagram.android","ইনস্টাগ্রাম":"com.instagram.android","tiktok":"com.zhiliaoapp.musically","টিকটক":"com.zhiliaoapp.musically",
+  "telegram":"org.telegram.messenger","টেলিগ্রাম":"org.telegram.messenger","gmail":"com.google.android.gm","জিমেইল":"com.google.android.gm",
+  "maps":"com.google.android.apps.maps","ম্যাপ":"com.google.android.apps.maps","camera":"com.android.camera","ক্যামেরা":"com.android.camera",
+  "gallery":"com.google.android.apps.photos","গ্যালারি":"com.google.android.apps.photos","settings":"com.android.settings","সেটিংস":"com.android.settings",
+  "play store":"com.android.vending","প্লে স্টোর":"com.android.vending","clash of clans":"com.supercell.clashofclans","ক্ল্যাশ":"com.supercell.clashofclans",
+  "pubg":"com.tencent.ig","পাবজি":"com.tencent.ig","free fire":"com.dts.freefireth","ফ্রি ফায়ার":"com.dts.freefireth",
+  "imo":"com.imo.android.imoim","ইমো":"com.imo.android.imoim","chatgpt":"com.openai.chatgpt","চ্যাটজিপিটি":"com.openai.chatgpt",
+  "spotify":"com.spotify.music","স্পটিফাই":"com.spotify.music","calculator":"com.google.android.calculator","ক্যালকুলেটর":"com.google.android.calculator",
+  "clock":"com.google.android.deskclock","ঘড়ি":"com.google.android.deskclock","files":"com.google.android.apps.nbu.files","ফাইল":"com.google.android.apps.nbu.files"
 };
 async function openAppByPackage(pkg){
-  const intentUrl = "intent://#Intent;package="+pkg+";end";
+  const intentUrl = "intent://#Intent;package=" + pkg + ";end";
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
-  if (AL) { try { await AL.openUrl({url:intentUrl}); return true; } catch(e){} }
-  window.location.href = intentUrl;
-  return true;
+  if (AL) { try { await AL.openUrl({ url: intentUrl }); return true; } catch(e){} }
+  window.location.href = intentUrl; return true;
 }
-
-// 🎙️ Single Voice Command: সাধারণ নির্দেশ AI ছাড়াই সরাসরি কাজ করবে
 async function tryLocalCommand(text){
-  const t=text.toLowerCase();
+  const t = text.toLowerCase();
   if(/(খোল|খুল|open|চালু)/.test(t)){
     for(const name in APP_PACKAGES){
       if(t.includes(name)){
         await openAppByPackage(APP_PACKAGES[name]);
-        showMsg("✅ "+name+" খোলা হচ্ছে","ai");
-        speakText(name+" খুলছি");
+        showMsg("✅ " + name + " খোলা হচ্ছে", "ai");
+        speakText(name + " খুলছি");
         return true;
       }
     }
   }
   if(/(ব্যাটারি|battery)/.test(t)){
-    const r=await handlePhoneActions("[ACTION:BATTERY]");
-    const msg=r.extras.join("\n")||"ব্যাটারির তথ্য পাওয়া যায়নি";
-    showMsg(msg,"ai"); speakText(msg); return true;
+    const r = await handlePhoneActions("[ACTION:BATTERY]");
+    const msg = r.extras.join("\n") || "ব্যাটারির তথ্য পাওয়া যায়নি";
+    showMsg(msg, "ai"); speakText(msg); return true;
   }
   if(/(কয়টা বাজে|সময় কত|time)/.test(t)){
-    const now=new Date();
-    const h=now.getHours(), m=now.getMinutes();
-    const part=h<5?"রাত":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকেল":h<20?"সন্ধ্যা":"রাত";
-    const h12=h%12===0?12:h%12;
-    const msg="এখন "+part+" "+h12+"টা "+m+" মিনিট বাজে।";
-    showMsg(msg,"ai"); speakText(msg); return true;
+    const now = new Date(); const h = now.getHours(), m = now.getMinutes();
+    const part = h<5?"রাত":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকেল":h<20?"সন্ধ্যা":"রাত";
+    const h12 = h%12===0?12:h%12;
+    const msg = "এখন " + part + " " + h12 + "টা " + m + " মিনিট বাজে।";
+    showMsg(msg, "ai"); speakText(msg); return true;
   }
   return false;
 }
@@ -570,7 +719,7 @@ async function send() {
   const text = inp.value.trim();
   if (!text) return;
   stopMic(false);
-  if (await tryLocalCommand(text)) { inp.value=""; return; }
+  if (await tryLocalCommand(text)) { inp.value = ""; return; }
   autoExtractMemory(text);
   showMsg(text, "user");
   history.push({ text, type: "user" });
@@ -578,6 +727,7 @@ async function send() {
   inp.value = "";
   isThinking = true;
   statusText.innerText = "⟳ THINKING...";
+  updateListenUI();
   const now = new Date();
   const realTime = now.toLocaleString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", hour12: true });
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
@@ -598,92 +748,125 @@ async function send() {
     localStorage.setItem("chat_save", JSON.stringify(history));
     isThinking = false;
     if (voiceEnabled) speakText(finalReply);
-    else { statusText.innerText = "● ANDEE AI ONLINE"; onReplyFinished(); }
+    else { statusText.innerText = "● ANDEE AI ONLINE"; updateListenUI(); onReplyFinished(); }
   } catch (err) {
     isThinking = false;
     statusText.innerText = "● ANDEE AI ONLINE";
+    updateListenUI();
     showMsg("ত্রুটি: " + err.message, "ai");
   }
 }
 
-setInterval(()=>{const d=new Date();document.getElementById('clock').innerText=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});document.getElementById('date').innerText=d.toDateString();},1000);
-if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>document.getElementById('batt').innerText=Math.round(b.level*100)+"%";up();b.onlevelchange=up;b.onchargingchange=up;});
-
-
-fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m").then(r=>r.json()).then(d=>{document.getElementById('temp').innerText=Math.round(d.current.temperature_2m)+"°C";}).catch(()=>{});
-
+setInterval(()=>{
+  const d = new Date();
+  document.getElementById('clock').innerText = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('date').innerText = d.toDateString();
+},1000);
+if(navigator.getBattery){
+  navigator.getBattery().then(b=>{
+    const up = ()=>document.getElementById('batt').innerText = Math.round(b.level*100)+"%";
+    up(); b.onlevelchange = up; b.onchargingchange = up;
+  });
+}
+fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m")
+  .then(r=>r.json()).then(d=>{ document.getElementById('temp').innerText = Math.round(d.current.temperature_2m)+"°C"; })
+  .catch(()=>{});
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+function quick(t){ document.getElementById('inp').value = t; send(); }
 
-function quick(t){document.getElementById('inp').value=t;send();}
-
-// ===== Video-style particle cloud (idle white / listening circle / speaking orange) =====
+// ===== মাঝখানের ঝলমলে গোল পার্টিকেল স্ফিয়ার =====
 (function(){
-const cv=document.getElementById('cloudCv');if(!cv)return;const x=cv.getContext('2d');
-let W,H;const DPR=Math.min(window.devicePixelRatio||1,2);
-function rs(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}
-rs();window.addEventListener('resize',rs);
-const stars=Array.from({length:130},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
-const P=[];const N=6500;
-for(let i=0;i<N;i++){const u=Math.random()*2-1,th=Math.random()*Math.PI*2,ss=Math.sqrt(1-u*u),rad=Math.pow(Math.random(),.35);
-P.push({x:ss*Math.cos(th)*rad,y:u*rad,z:ss*Math.sin(th)*rad,r:Math.random(),o:Math.random()*7});}
-const dust=Array.from({length:500},()=>({a:Math.random()*7,d:.75+Math.random()*.5,r:Math.random(),o:Math.random()*7}));
-const stEl=document.getElementById('cloudStatus');
-let amp=.10,circle=0,warm=0,lastLabel='';
-function frame(ms){const t=ms/1000;
-const mode=(typeof isSpeaking!=='undefined'&&isSpeaking)?2:((typeof isListening!=='undefined'&&isListening)||(typeof isThinking!=='undefined'&&isThinking))?1:0;
-const label=['STANDBY','LISTENING','SPEAKING'][mode];
-if(label!==lastLabel){lastLabel=label;if(stEl)stEl.textContent=label;}
-x.clearRect(0,0,W,H);
-for(const s2 of stars){x.globalAlpha=.18+.5*Math.abs(Math.sin(t*.6+s2.p));x.fillStyle='#e6f4ff';x.beginPath();x.arc(s2.x*W,s2.y*H,s2.r,0,7);x.fill();}
-x.globalAlpha=1;
-const cx=W/2,cy=H*.5,R=Math.min(W*.42,H*.36);
-circle+=((mode>0?1:0)-circle)*.025;
-if(circle>.02){x.strokeStyle='rgba(215,240,255,'+(.55*circle)+')';x.lineWidth=1;x.beginPath();x.arc(cx,cy,R*1.45,0,7);x.stroke();}
-amp+=(((mode==0)?.10:(mode==1)?.30:.40)-amp)*.03;
-warm+=(((mode==2)?1:(mode==1)?.45:0)-warm)*.03;
-const breathe=1+.03*Math.sin(t*1.1)+(mode==2?.05*Math.sin(t*8):0);
-x.globalCompositeOperation='lighter';
-for(let i=0;i<26;i++){
- const a=i*2.399+t*.12,rr=R*.42*Math.sqrt(i/26);
- const px=cx+Math.cos(a)*rr*.8+Math.sin(t*.7+i)*R*.06;
- const py=cy+Math.sin(a)*rr*1.0+Math.cos(t*.6+i*1.3)*R*.06;
- const pr=R*(.36-.16*(i/26))*breathe;
- const g=x.createRadialGradient(px,py,0,px,py,pr);
- const wh=warm*Math.max(0,1-Math.hypot(px-cx,py-cy)/(R*.85));
- if(wh>.35){g.addColorStop(0,'rgba(255,190,120,'+(.16*wh+.05)+')');g.addColorStop(1,'rgba(255,140,60,0)');}
- else if(py>cy+R*.25){g.addColorStop(0,'rgba(120,235,225,.10)');g.addColorStop(1,'rgba(80,200,220,0)');}
- else{g.addColorStop(0,'rgba(240,248,255,.13)');g.addColorStop(1,'rgba(200,230,255,0)');}
- x.fillStyle=g;x.beginPath();x.arc(px,py,pr,0,7);x.fill();
-}
-x.globalCompositeOperation='source-over';
-const rot=t*.10,cr=Math.cos(rot),sr=Math.sin(rot),pts=[];
-for(const p of P){
- const n=Math.sin(p.x*2.4+t*.8)+Math.sin(p.y*3.1-t*1.05)+Math.sin(p.z*2.0+t*.65)+Math.sin((p.x-p.y)*4.2-t*1.4);
- const rad=R*breathe*(1+amp*n*.5);
- const px=p.x*rad*.86,py=p.y*rad*1.02,pz=p.z*rad;
- pts.push({X:px*cr-pz*sr,Y:py,Z:px*sr+pz*cr,r:p.r,n:n});
-}
-pts.sort((a,b)=>a.Z-b.Z);
-for(const q of pts){
- const depth=Math.max(0,Math.min(1,q.Z/(R*1.1)+.5));
- const dc=Math.hypot(q.X,q.Y*.85)/R;let col;
- if(warm>.25&&dc<.62&&q.r>.3)col='rgba(255,'+(160+Math.floor(70*q.r))+',85,'+((.25+.65*depth)*warm+.15)+')';
- else if(q.Y>R*.42)col='rgba(140,240,230,'+(.18+.6*depth)+')';
- else if(q.n>1.5)col='rgba(255,240,220,'+(.22+.68*depth)+')';
- else col='rgba(225,245,255,'+(.16+.72*depth)+')';
- x.fillStyle=col;x.beginPath();x.arc(cx+q.X,cy+q.Y,.5+1.3*depth*q.r,0,7);x.fill();
-}
-for(const d of dust){
- const a=d.a+t*.05,rr=R*d.d*(1+amp*.9*Math.sin(t+d.o));
- x.fillStyle='rgba(230,248,255,'+(.10+.35*circle*d.r)+')';
- x.beginPath();x.arc(cx+Math.cos(a)*rr*.9,cy+Math.sin(a)*rr*1.02,.6+d.r,0,7);x.fill();
-}
-requestAnimationFrame(frame);}
-requestAnimationFrame(frame);
-})();
-document.getElementById('cloudWrap').addEventListener('click',function(){toggleMic();});
+  const cv = document.getElementById('cloudCv'); if(!cv) return;
+  const x = cv.getContext('2d');
+  let W, H; const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  function rs(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W*DPR; cv.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0); }
+  rs(); window.addEventListener('resize', rs);
 
-setInterval(function(){var m=document.getElementById('memCount');if(m&&typeof memory!=='undefined')m.textContent=memory.length;
-var b=document.getElementById('batt'),r=document.getElementById('battRing');
-if(b&&r){var v=parseInt(b.textContent)||0;r.style.background='radial-gradient(circle,#071a33 62%,transparent 63%),conic-gradient(#38bdf8 0deg,#38bdf8 '+(v*3.6)+'deg,rgba(56,189,248,.15) '+(v*3.6)+'deg)';}},1500);
-</script></body></html>
+  const stars = Array.from({length:130}, () => ({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
+  const P = []; const N = 6500;
+  for(let i=0;i<N;i++){
+    const u=Math.random()*2-1, th=Math.random()*Math.PI*2, ss=Math.sqrt(1-u*u), rad=Math.pow(Math.random(),.35);
+    P.push({x:ss*Math.cos(th)*rad, y:u*rad, z:ss*Math.sin(th)*rad, r:Math.random(), o:Math.random()*7});
+  }
+  const dust = Array.from({length:500}, () => ({a:Math.random()*7, d:.75+Math.random()*.5, r:Math.random(), o:Math.random()*7}));
+  let amp=.10, circle=0, warm=0;
+
+  function frame(ms){
+    const t = ms/1000;
+    const mode = isSpeaking ? 2 : (isListening || isThinking) ? 1 : (wakeMode ? 3 : 0);
+    x.clearRect(0,0,W,H);
+    for(const s2 of stars){
+      x.globalAlpha = .18 + .5*Math.abs(Math.sin(t*.6 + s2.p));
+      x.fillStyle = '#e6f4ff';
+      x.beginPath(); x.arc(s2.x*W, s2.y*H, s2.r, 0, 7); x.fill();
+    }
+    x.globalAlpha = 1;
+    const cx=W/2, cy=H*.5, R=Math.min(W*.42,H*.36);
+    circle += ((mode>0?1:0) - circle)*.025;
+    if(circle>.02){
+      x.strokeStyle = 'rgba(215,240,255,'+(.55*circle)+')';
+      x.lineWidth = 1;
+      x.beginPath(); x.arc(cx,cy,R*1.45,0,7); x.stroke();
+    }
+    amp += (((mode==0)?.10:(mode==1)?.30:.40) - amp)*.03;
+    warm += (((mode==2)?1:(mode==1)?.45:0) - warm)*.03;
+    const breathe = 1 + .03*Math.sin(t*1.1) + (mode==2?.05*Math.sin(t*8):0);
+    x.globalCompositeOperation = 'lighter';
+    for(let i=0;i<26;i++){
+      const a = i*2.399 + t*.12, rr = R*.42*Math.sqrt(i/26);
+      const px = cx + Math.cos(a)*rr*.8 + Math.sin(t*.7+i)*R*.06;
+      const py = cy + Math.sin(a)*rr*1.0 + Math.cos(t*.6+i*1.3)*R*.06;
+      const pr = R*(.36-.16*(i/26))*breathe;
+      const g = x.createRadialGradient(px,py,0,px,py,pr);
+      const wh = warm*Math.max(0,1-Math.hypot(px-cx,py-cy)/(R*.85));
+      if(wh>.35){ g.addColorStop(0,'rgba(255,190,120,'+(.16*wh+.05)+')'); g.addColorStop(1,'rgba(255,140,60,0)'); }
+      else if(py>cy+R*.25){ g.addColorStop(0,'rgba(120,235,225,.10)'); g.addColorStop(1,'rgba(80,200,220,0)'); }
+      else { g.addColorStop(0,'rgba(240,248,255,.13)'); g.addColorStop(1,'rgba(200,230,255,0)'); }
+      x.fillStyle=g; x.beginPath(); x.arc(px,py,pr,0,7); x.fill();
+    }
+    x.globalCompositeOperation = 'source-over';
+    const rot = t*.10, cr = Math.cos(rot), sr = Math.sin(rot), pts = [];
+    for(const p of P){
+      const n = Math.sin(p.x*2.4+t*.8)+Math.sin(p.y*3.1-t*1.05)+Math.sin(p.z*2.0+t*.65)+Math.sin((p.x-p.y)*4.2-t*1.4);
+      const rad = R*breathe*(1+amp*n*.5);
+      const px = p.x*rad*.86, py = p.y*rad*1.02, pz = p.z*rad;
+      pts.push({X:px*cr-pz*sr, Y:py, Z:px*sr+pz*cr, r:p.r, n:n});
+    }
+    pts.sort((a,b)=>a.Z-b.Z);
+    for(const q of pts){
+      const depth = Math.max(0,Math.min(1,q.Z/(R*1.1)+.5));
+      const dc = Math.hypot(q.X,q.Y*.85)/R; let col;
+      if(warm>.25 && dc<.62 && q.r>.3) col = 'rgba(255,'+(160+Math.floor(70*q.r))+',85,'+((.25+.65*depth)*warm+.15)+')';
+      else if(q.Y>R*.42) col = 'rgba(140,240,230,'+(.18+.6*depth)+')';
+      else if(q.n>1.5) col = 'rgba(255,240,220,'+(.22+.68*depth)+')';
+      else col = 'rgba(225,245,255,'+(.16+.72*depth)+')';
+      x.fillStyle = col;
+      x.beginPath(); x.arc(cx+q.X, cy+q.Y, .5+1.3*depth*q.r, 0, 7); x.fill();
+    }
+    for(const d of dust){
+      const a = d.a + t*.05, rr = R*d.d*(1+amp*.9*Math.sin(t+d.o));
+      x.fillStyle = 'rgba(230,248,255,'+(.10+.35*circle*d.r)+')';
+      x.beginPath(); x.arc(cx+Math.cos(a)*rr*.9, cy+Math.sin(a)*rr*1.02, .6+d.r, 0, 7); x.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+document.getElementById('cloudWrap').addEventListener('click', function(){ toggleMic(); });
+document.getElementById('memCount').textContent = memory.length;
+setInterval(function(){
+  var m = document.getElementById('memCount');
+  if(m) m.textContent = memory.length;
+  var b = document.getElementById('batt'), r = document.getElementById('battRing');
+  if(b && r){
+    var v = parseInt(b.textContent) || 0;
+    r.style.background = 'radial-gradient(circle,#071a33 62%,transparent 63%),conic-gradient(#38bdf8 0deg,#38bdf8 '+(v*3.6)+'deg,rgba(56,189,248,.15) '+(v*3.6)+'deg)';
+  }
+},1500);
+
+updateListenUI();
+showMsg("Andee AI প্রস্তুত! 👂 চেপে বলুন: \"হেই এন্ডি\"", "ai", false);
+</script>
+</body>
+</html>
