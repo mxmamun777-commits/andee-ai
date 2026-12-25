@@ -37,6 +37,13 @@ h1{margin:0;font-size:22px;letter-spacing:2px}h1 span{color:#22d3ee}.small{color
 .mem-card textarea{width:100%;height:130px;background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:10px;font-size:14px}
 .mem-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .mem-actions button{border:0;border-radius:999px;color:#fff;padding:8px 14px;font-weight:bold}
+
+body{padding:0;overflow:hidden}
+body>.card:first-child{display:none}
+#stage{background:transparent;border:0;box-shadow:none;margin:0;padding:0;backdrop-filter:none}
+#stage>div:first-child{display:none}
+#stage .msg,#chat,#bar{display:none!important}
+#cloudStatus{position:fixed;left:0;right:0;bottom:36px;text-align:center}
 </style></head><body>
 <div class="card"><div class="head"><div class="logo">A👑</div><div><h1>ANDEE <span>AI</span></h1><div class="small">Your Personal Bengali AI Assistant</div></div></div>
 <div class="row" style="margin-top:12px"><div class="box"><b id="clock">--:--</b><br><span class="small" id="date"></span></div>
@@ -45,7 +52,7 @@ h1{margin:0;font-size:22px;letter-spacing:2px}h1 span{color:#22d3ee}.small{color
 
 <div class="card" id="stage">
 <div style="display:flex;justify-content:space-between;font-size:11px"><span id="statusText">SYS.ONLINE</span><span style="animation:blink 1s infinite">● REC</span><span>ANDEE v2.0</span></div>
-<div id="cloudWrap" style="position:relative;width:100%;height:210px"><canvas id="cloudCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+<div id="cloudWrap" style="position:relative;width:100%;height:80vh"><canvas id="cloudCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
 <div id="cloudStatus" style="font-size:11px;letter-spacing:5px;opacity:.85">STANDBY</div>
 <div class="msg">Hello MaMuN! 👋<br>আমি Andee AI! কীভাবে সাহায্য করতে পারি? 💙</div>
 <div id="chat"></div></div>
@@ -576,7 +583,7 @@ if(label!==lastLabel){lastLabel=label;if(stEl)stEl.textContent=label;}
 x.clearRect(0,0,W,H);
 for(const s2 of stars){x.globalAlpha=.18+.5*Math.abs(Math.sin(t*.6+s2.p));x.fillStyle='#e6f4ff';x.beginPath();x.arc(s2.x*W,s2.y*H,s2.r,0,7);x.fill();}
 x.globalAlpha=1;
-const cx=W/2,cy=H*.5,R=Math.min(W*.20,H*.36);
+const cx=W/2,cy=H*.5,R=Math.min(W*.30,H*.30);
 circle+=((mode>0?1:0)-circle)*.025;
 if(circle>.02){x.strokeStyle='rgba(215,240,255,'+(.55*circle)+')';x.lineWidth=1;x.beginPath();x.arc(cx,cy,R*1.45,0,7);x.stroke();}
 amp+=(((mode==0)?.10:(mode==1)?.30:.40)-amp)*.03;
@@ -621,4 +628,5 @@ for(const d of dust){
 requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 })();
+document.getElementById('cloudWrap').addEventListener('click',function(){toggleMic();});
 </script></body></html>
