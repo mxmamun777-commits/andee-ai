@@ -31,7 +31,7 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
 .tag{position:absolute;border:1px solid rgba(125,211,252,.35);border-radius:9px;padding:5px 8px;font-size:8px;letter-spacing:1px;color:#b9d9f2;background:rgba(8,30,58,.5);z-index:2;line-height:1.6}
 #cloudWrap{position:absolute;inset:0;cursor:pointer}
 .listen{text-align:center;font-size:13px;color:#e6f4ff}
-.listen small{display:block;color:#7dd3fc;font-size:12px;margin-top:2px}
+.listen small{display:block;color:#7dd3fc;font-size:11px;margin-top:2px;min-height:15px}
 .btns4{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:11px;color:#cfe9fb}
 .btns4 button{width:56px;height:56px;border-radius:50%;border:1px solid rgba(125,211,252,.55);background:radial-gradient(circle at 35% 30%,#123a66,#071a33);font-size:23px;box-shadow:0 0 14px rgba(56,189,248,.35);cursor:pointer}
 .bar2{display:flex;gap:8px;align-items:center;border:1px solid rgba(125,211,252,.4);border-radius:999px;padding:5px 5px 5px 16px;background:rgba(8,30,58,.55)}
@@ -56,7 +56,7 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
     <div class="logoA">A</div>
     <div><h1>ANDEE AI</h1><small>INTELLIGENT ASSISTANT</small></div>
     <div class="sp"></div>
-    <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Andee ওয়েক-ওয়ার্ড">👂</button>
+    <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Andee">👂</button>
     <button class="icobtn" onclick="toggleVoice()" title="Voice ON/OFF">🔊</button>
     <button class="icobtn" onclick="openMemory()" title="স্মৃতি">🧠</button>
   </div>
@@ -172,7 +172,6 @@ let langIndex = 0;
 function cycleLang() {
   langIndex = (langIndex + 1) % LANG_MODES.length;
   langBtn.innerText = LANG_MODES[langIndex].label;
-  if (!isSpeaking && !isThinking) statusText.innerText = "● MIC: " + LANG_MODES[langIndex].label.replace("🌐 ","");
 }
 function getLangInfo(text) {
   if (/[\u0980-\u09FF]/.test(text)) return { tts: "bn", stt: "bn-BD", prefix: "bn" };
@@ -189,29 +188,10 @@ function updateListenUI(){
 }
 
 history.forEach(m => showMsg(m.text, m.type, false));
-function formatLinks(raw) {
-  let t = raw.replace(/\*\*/g,"").replace(/`/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  t = t.replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-  t = t.replace(/(https?:\/\/[^\s<"]+)/g, function(url, p1, offset, whole) {
-    const before = whole.slice(Math.max(0, offset - 6), offset);
-    if (before.indexOf('href="') !== -1) return url;
-    return '<a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>';
-  });
-  return t;
-}
 function showMsg(text, type, save = true) {
   const div = document.createElement("div");
   div.className = "msg " + type;
-  const content = document.createElement("div");
-  content.innerHTML = formatLinks(text);
-  div.appendChild(content);
-  if (type === "ai") {
-    const btn = document.createElement("button");
-    btn.className = "speak-btn";
-    btn.innerText = "🔊 আবার শুনুন";
-    btn.onclick = () => speakText(text);
-    div.appendChild(btn);
-  }
+  div.textContent = text.replace(/\[(ALARM|ACTION):[^\]]+\]/gi,"").trim();
   chatBox.appendChild(div);
   chatBox.scrollTop = chatBox.scrollHeight;
   while(chatBox.children.length > 4) chatBox.removeChild(chatBox.firstChild);
@@ -221,13 +201,7 @@ function showMsg(text, type, save = true) {
     localStorage.setItem("chat_save", JSON.stringify(history));
   }
 }
-function clearChat() {
-  localStorage.removeItem("chat_save");
-  history = [];
-  chatBox.innerHTML = "";
-  stopMic(false);
-  stopSpeaking();
-}
+
 function openMemory(){ document.getElementById("memoryInput").value = memory.join("\n"); document.getElementById("memoryModal").classList.add("open"); }
 function closeMemory(){ document.getElementById("memoryModal").classList.remove("open"); }
 function saveMemory(){
@@ -245,7 +219,7 @@ function clearMemory(){
   }
 }
 function autoExtractMemory(text) {
-  const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /याद\s*रखो[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i, /मेरा\s*नाम\s*(.+)/i];
+  const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i];
   for (const p of pats) {
     if (p.test(text)) {
       if (!memory.includes(text.trim())) {
@@ -266,9 +240,6 @@ function toggleVoice() {
 function toggleHF() {
   handsFreeEnabled = !handsFreeEnabled;
   userStopped = !handsFreeEnabled;
-  const b = document.getElementById("hfToggle");
-  b.innerText = handsFreeEnabled ? "🤖 হ্যান্ডস-ফ্রি ON" : "🤖 হ্যান্ডস-ফ্রি OFF";
-  b.classList.toggle("off", !handsFreeEnabled);
   if (!handsFreeEnabled) stopMic(false);
 }
 
@@ -280,36 +251,16 @@ function stopSpeaking() {
   }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   isSpeaking = false;
-  statusText.innerText = voiceEnabled ? "● ANDEE AI ONLINE" : "● VOICE OFF";
   updateListenUI();
-}
-function dedupeReply(raw) {
-  let r = raw.replace(/\*\*/g, "").replace(/`/g, "").trim();
-  r = r.replace(/(^|[\s,।])সর(?=[,\s।]|$)/g, "$1স্যার");
-  r = r.replace(/^(সর|স্যার|सर|Sir)[,\s।:-]+/i, "");
-  r = r.replace(/^(স্যার|सर|Sir)[,\s]+(?=নমস্কার|হ্যালো|হাই|Hello|Hi)/i, "");
-  const sentences = r.split(/(?<=[।.!?\n])\s*/).filter(Boolean);
-  const out = [];
-  for (let s of sentences) {
-    const cleanS = s.trim();
-    if (!cleanS) continue;
-    if (out.length && out[out.length - 1].trim().toLowerCase() === cleanS.toLowerCase()) continue;
-    out.push(cleanS);
-  }
-  r = out.join(" ");
-  r = r.replace(/\b(\S+(?:\s+\S+){0,2})(?:,\s*\1)+\b/gi, "$1");
-  return r.replace(/\s+/g, " ").trim();
 }
 function cleanForTTS(t) {
   return t.replace(/[০-৯]/g,d=>"0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]).replace(/https?:\/\/\S+/g, "লিংক").replace(/[*#_`~>]/g, "").replace(/[•\-–—]/g, " ").replace(/\n+/g, "। ").replace(/\s+/g, " ").trim();
 }
 function splitText(text, maxLen = 110) {
   const parts = text.match(/[^.!?।]+[.!?।]*/g) || [text];
-  const chunks = [];
-  let cur = "";
+  const chunks = []; let cur = "";
   for (let raw of parts) {
-    let s = raw.trim();
-    if (!s) continue;
+    let s = raw.trim(); if (!s) continue;
     if ((cur + " " + s).length > maxLen) {
       if (cur) chunks.push(cur);
       if (s.length > maxLen) {
@@ -318,46 +269,19 @@ function splitText(text, maxLen = 110) {
           if ((wc + " " + w).length > maxLen) { if (wc) chunks.push(wc); wc = w; }
           else wc = wc ? wc + " " + w : w;
         }
-        if (wc) chunks.push(wc);
-        cur = "";
+        if (wc) chunks.push(wc); cur = "";
       } else cur = s;
     } else cur = cur ? cur + " " + s : s;
   }
   if (cur) chunks.push(cur);
   return chunks;
 }
-function chooseBestVoice(prefix) {
-  const vs = window.speechSynthesis.getVoices() || [];
-  if (!vs.length) return null;
-  let cands = vs.filter(v => {
-    const l = (v.lang || "").toLowerCase();
-    if (prefix === "bn") return l.startsWith("bn");
-    if (prefix === "hi") return l.startsWith("hi");
-    return l.startsWith("en");
-  });
-  if (!cands.length) return null;
-  const score = v => {
-    let s = 0;
-    const n = (v.name || "").toLowerCase();
-    if (v.localService === false) s += 60;
-    if (n.includes("network")) s += 40;
-    if (n.includes("google")) s += 30;
-    if (/female|woman|swara|heera|aditi|kajal|raveena|zira|samantha|susan|aria|jenny|neelam|lekha/i.test(v.name)) s += 50;
-    if (/male/i.test(v.name) && !/female/i.test(v.name)) s -= 40;
-    if (n.includes("local")) s -= 30;
-    return s;
-  };
-  cands.sort((a, b) => score(b) - score(a));
-  return cands[0];
-}
 function fallbackWebSpeech(text, onDone) {
   if (!("speechSynthesis" in window)) { onDone(); return; }
   window.speechSynthesis.cancel();
   const info = getLangInfo(text);
-  const v = chooseBestVoice(info.prefix);
   const u = new SpeechSynthesisUtterance(text);
   u.lang = info.stt; u.pitch = 1.0; u.rate = 1.05; u.volume = 1;
-  if (v) u.voice = v;
   u.onend = onDone; u.onerror = onDone;
   window.speechSynthesis.speak(u);
 }
@@ -370,16 +294,12 @@ function speakText(text) {
   const info = getLangInfo(clean);
   const chunks = splitText(clean, 110);
   isSpeaking = true;
-  document.body.classList.add("speaking");
-  statusText.innerText = "✦ SPEAKING...";
   updateListenUI();
   let idx = 0;
   function playNext() {
     if (session !== speakSession) return;
     if (idx >= chunks.length) {
       isSpeaking = false;
-      document.body.classList.remove("speaking");
-      statusText.innerText = "● ANDEE AI ONLINE";
       updateListenUI();
       onReplyFinished();
       return;
@@ -393,15 +313,10 @@ function speakText(text) {
     let finished = false;
     const fail = () => {
       if (finished || session !== speakSession) return;
-      finished = true;
-      audio.onended = null; audio.onerror = null;
+      finished = true; audio.onended = null; audio.onerror = null;
       fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
         if (session !== speakSession) return;
-        isSpeaking = false;
-        document.body.classList.remove("speaking");
-        statusText.innerText = "● ANDEE AI ONLINE";
-        updateListenUI();
-        onReplyFinished();
+        isSpeaking = false; updateListenUI(); onReplyFinished();
       });
     };
     audio.onended = () => { if (finished || session !== speakSession) return; finished = true; audio.onended = null; audio.onerror = null; playNext(); };
@@ -410,11 +325,7 @@ function speakText(text) {
   }
   playNext();
 }
-function clearChatBubbles(){
-  document.querySelectorAll('#chat .msg').forEach(el=>{el.style.opacity='0';setTimeout(()=>el.remove(),850);});
-}
 function onReplyFinished() {
-  setTimeout(clearChatBubbles, 1200);
   isThinking = false;
   updateListenUI();
   if (wakeMode && !isSpeaking && !isListening) {
@@ -424,15 +335,16 @@ function onReplyFinished() {
   }
 }
 
-// ===== Hey Andee ওয়েক-ওয়ার্ড =====
-const WAKE_RE = /(হেই|হেয়|হে|hey|hei|hi|ok|ওকে)\s*(এন্ডি|অ্যান্ডি|এন্ডী|এন্ডে|এন্দি|andee|andi|এন্ডি\s*এআই)|(^|[\s,.!?।])(এন্ডি|অ্যান্ডি|andee)(?=[\s,.!?।]|$)/i;
+// ===== ওয়েক-ওয়ার্ড: আরও বেশি ভ্যারিয়েশন =====
+const WAKE_RE = /(হেই|হেয়|হে|হ্যা|হ্যাঁ|hey|hei|hi|হাই|ok|ওকে)\s*(এন্ডি|অ্যান্ডি|এন্ডী|এন্ডে|এন্দি|এনডি|এনডী|andee|andi|andy|endi|এন্ডি\s*এআই)|(^|[\s,.!?।])(এন্ডি|অ্যান্ডি|এনডি|andee|andy|endi)(?=[\s,.!?।]|$)/i;
 
 function playWakeBeep(){
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume && ctx.resume();
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.value = 880;
-    g.gain.setValueAtTime(0.14, ctx.currentTime);
+    g.gain.setValueAtTime(0.16, ctx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.22);
@@ -443,8 +355,15 @@ function toggleWakeMode(){
   wakeMode = !wakeMode;
   wakeBtn.classList.toggle("on", wakeMode);
   clearTimeout(wakeRestartTimer);
-  if(wakeMode){ updateListenUI(); startWakeListener(); }
-  else { stopWakeListener(); updateListenUI(); }
+  if(wakeMode){
+    if("speechSynthesis" in window) window.speechSynthesis.cancel();
+    playWakeBeep();
+    updateListenUI();
+    startWakeListener();
+  } else {
+    stopWakeListener();
+    updateListenUI();
+  }
 }
 function stopWakeListener(){
   wakeListening = false;
@@ -457,20 +376,26 @@ function stopWakeListener(){
 function handleWakeTranscript(txt){
   const t = (txt || "").trim();
   if(!t) return false;
+  listenSubEl.textContent = 'শুনলাম: "' + t.slice(0,26) + '"';
   const m = t.match(WAKE_RE);
   if(!m) return false;
+
   playWakeBeep();
   const rest = t.replace(WAKE_RE, "").replace(/^[,.\s!?।]+/, "").trim();
   stopWakeListener();
+
   if(rest.length > 2){
     document.getElementById("inp").value = rest;
     send();
   } else {
-    updateListenUI();
-    setTimeout(() => voiceInput(false), 320);
+    // শুধু "Hey Andee" বলা হয়েছে -> সাথে সাথে সাড়া দাও ও শোনো
+    showMsg("হ্যাঁ স্যার, বলুন...", "ai");
+    speakText("হ্যাঁ স্যার, বলুন");
+    setTimeout(() => voiceInput(false), 900);
   }
   return true;
 }
+
 async function startWakeListener(){
   if(!wakeMode || isSpeaking || isThinking || isListening || wakeListening) return;
 
@@ -480,33 +405,50 @@ async function startWakeListener(){
       const perm = await SR.checkPermissions();
       if(perm.speechRecognition !== "granted"){
         const req = await SR.requestPermissions();
-        if(req.speechRecognition !== "granted") throw new Error("no perm");
+        if(req.speechRecognition !== "granted"){
+          listenSubEl.textContent = "মাইক পারমিশন দিন!";
+          wakeMode = false; wakeBtn.classList.remove("on"); return;
+        }
       }
+
       wakeListening = true;
       if(SR.removeAllListeners) SR.removeAllListeners();
       SR.addListener("partialResults", (data) => {
         if(!wakeMode || isSpeaking || isListening) return;
         const matches = data && data.matches ? data.matches : [];
         if(matches.length && matches[0]){
-          if(handleWakeTranscript(matches[0])){
-            try{ SR.stop(); }catch(e){}
-          }
+          handleWakeTranscript(matches[0]);
         }
       });
-      await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: true, popup: false });
+
+      const res = await SR.start({
+        language: LANG_MODES[langIndex].code,
+        maxResults: 1,
+        partialResults: true,
+        popup: false
+      });
+
       wakeListening = false;
+      // ✅ partialResults না এলেও final result চেক করা
+      if(res && res.matches && res.matches.length && res.matches[0]){
+        if(handleWakeTranscript(res.matches[0])) return;
+      }
+
       if(wakeMode && !isSpeaking && !isThinking && !isListening){
-        wakeRestartTimer = setTimeout(startWakeListener, 700);
+        wakeRestartTimer = setTimeout(startWakeListener, 500);
       }
     }catch(e){
       wakeListening = false;
-      if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1400);
+      if(wakeMode && !isSpeaking && !isThinking && !isListening){
+        wakeRestartTimer = setTimeout(startWakeListener, 900);
+      }
     }
     return;
   }
 
+  // ব্রাউজার Web Speech API
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!S) return;
+  if(!S){ listenSubEl.textContent = "এই ব্রাউজারে মাইক নেই"; return; }
   const r = new S(); wakeRec = r;
   r.lang = LANG_MODES[langIndex].code;
   r.continuous = true;
@@ -522,18 +464,18 @@ async function startWakeListener(){
       }
     }
   };
-  r.onerror = () => { wakeListening = false; if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1400); };
+  r.onerror = () => { wakeListening = false; if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1000); };
   r.onend = () => {
     wakeListening = false;
-    if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 700);
+    if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 500);
   };
-  try{ r.start(); }catch(e){ wakeRestartTimer = setTimeout(startWakeListener, 1400); }
+  try{ r.start(); }catch(e){ wakeRestartTimer = setTimeout(startWakeListener, 1000); }
 }
 
 // ===== সাধারণ মাইক =====
 function toggleMic() {
   if (isListening) { stopMic(true); return; }
-  if (wakeMode) stopWakeListener();
+  if (wakeMode) { wakeMode = false; wakeBtn.classList.remove("on"); stopWakeListener(); }
   userStopped = false; noSpeechCount = 0; voiceInput(false);
 }
 function stopMic(mark) {
@@ -555,8 +497,6 @@ async function voiceInput(auto = false) {
     try {
       stopSpeaking();
       isListening = true;
-      micBtn.classList.add("mic-listening");
-      statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ","") + ")...";
       updateListenUI();
       const perm = await SR.checkPermissions();
       if (perm.speechRecognition !== "granted") {
@@ -565,8 +505,6 @@ async function voiceInput(auto = false) {
       }
       const res = await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: false, popup: false });
       isListening = false;
-      micBtn.classList.remove("mic-listening");
-      statusText.innerText = "● ANDEE AI ONLINE";
       updateListenUI();
       const matches = res && res.matches ? res.matches : [];
       if (matches.length > 0 && matches[0].trim()) {
@@ -576,15 +514,13 @@ async function voiceInput(auto = false) {
         noSpeechCount++;
         if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200);
       } else if (wakeMode && !isSpeaking && !isThinking) {
-        setTimeout(startWakeListener, 800);
+        setTimeout(startWakeListener, 600);
       }
     } catch (e) {
       isListening = false;
-      micBtn.classList.remove("mic-listening");
-      statusText.innerText = "● ANDEE AI ONLINE";
       updateListenUI();
       if (!auto) alert("মাইক সমস্যা: " + (e.message || e));
-      if (wakeMode) setTimeout(startWakeListener, 1000);
+      if (wakeMode) setTimeout(startWakeListener, 800);
     }
     return;
   }
@@ -594,18 +530,18 @@ async function voiceInput(auto = false) {
   const r = new S(); currentRec = r;
   r.lang = LANG_MODES[langIndex].code;
   r.interimResults = false;
-  r.onstart = () => { isListening = true; micBtn.classList.add("mic-listening"); statusText.innerText = "🎙 LISTENING (" + LANG_MODES[langIndex].label.replace("🌐 ","") + ")..."; updateListenUI(); };
-  r.onresult = (e) => { isListening = false; micBtn.classList.remove("mic-listening"); document.getElementById("inp").value = e.results[0][0].transcript; send(); };
+  r.onstart = () => { isListening = true; updateListenUI(); };
+  r.onresult = (e) => { isListening = false; document.getElementById("inp").value = e.results[0][0].transcript; send(); };
   r.onerror = () => {
-    isListening = false; micBtn.classList.remove("mic-listening"); updateListenUI();
+    isListening = false; updateListenUI();
     if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); }
-    else if (wakeMode) setTimeout(startWakeListener, 1000);
+    else if (wakeMode) setTimeout(startWakeListener, 800);
   };
-  r.onend = () => { isListening = false; micBtn.classList.remove("mic-listening"); updateListenUI(); };
+  r.onend = () => { isListening = false; updateListenUI(); };
   try { r.start(); } catch(e){}
 }
 
-// ===== অ্যাকশন ও লোকাল কমান্ড =====
+// অ্যাকশন ও লোকাল কমান্ড
 async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
   if (!AL) { window.location.href = urls[0] || fallbackBrowser; return true; }
@@ -639,9 +575,6 @@ async function handlePhoneActions(rawReply) {
       if (Dev) {
         const info = await Dev.getBatteryInfo();
         extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel || 0) * 100)}% (${info.isCharging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
-      } else if (navigator.getBattery) {
-        const b = await navigator.getBattery();
-        extras.push(`🔋 ব্যাটারি: ${Math.round(b.level * 100)}% (${b.charging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
       }
     } catch (e) {}
   }
@@ -658,47 +591,17 @@ async function handlePhoneActions(rawReply) {
     const app = openMatch[1].trim().toLowerCase();
     reply = reply.replace(openMatch[0], "").trim();
     let urls = [], fallback = "https://www.google.com";
-    if (app === "youtube") { urls = ["vnd.youtube://", "youtube://", "https://www.youtube.com"]; fallback = "https://www.youtube.com"; }
-    else if (app === "whatsapp") { urls = ["whatsapp://send", "whatsapp://", "https://wa.me/"]; fallback = "https://wa.me/"; }
+    if (app === "youtube") { urls = ["vnd.youtube://", "https://www.youtube.com"]; fallback = "https://www.youtube.com"; }
+    else if (app === "whatsapp") { urls = ["whatsapp://", "https://api.whatsapp.com/send"]; fallback = "https://api.whatsapp.com/send"; }
     else if (app === "chrome") { urls = ["googlechrome://", "https://www.google.com"]; fallback = "https://www.google.com"; }
-    else if (app === "temu") { urls = ["temu://", "intent://#Intent;package=com.einnovation.temu;scheme=temu;end", "https://www.temu.com"]; fallback = "https://www.temu.com"; }
+    else if (app === "temu") { urls = ["temu://", "https://www.temu.com"]; fallback = "https://www.temu.com"; }
     const ok = await openFirstUrl(urls, fallback);
     extras.push(ok ? `✅ ${app} খোলার চেষ্টা করা হয়েছে` : `⚠️ ${app} খোলা যায়নি`);
   }
   return { reply: reply.trim(), extras };
 }
-const APP_PACKAGES = {
-  "whatsapp":"com.whatsapp","হোয়াটসঅ্যাপ":"com.whatsapp","youtube":"com.google.android.youtube","ইউটিউব":"com.google.android.youtube",
-  "temu":"com.einnovation.temu","টেমু":"com.einnovation.temu","chrome":"com.android.chrome","ক্রোম":"com.android.chrome",
-  "facebook":"com.facebook.katana","ফেসবুক":"com.facebook.katana","messenger":"com.facebook.orca","মেসেঞ্জার":"com.facebook.orca",
-  "instagram":"com.instagram.android","ইনস্টাগ্রাম":"com.instagram.android","tiktok":"com.zhiliaoapp.musically","টিকটক":"com.zhiliaoapp.musically",
-  "telegram":"org.telegram.messenger","টেলিগ্রাম":"org.telegram.messenger","gmail":"com.google.android.gm","জিমেইল":"com.google.android.gm",
-  "maps":"com.google.android.apps.maps","ম্যাপ":"com.google.android.apps.maps","camera":"com.android.camera","ক্যামেরা":"com.android.camera",
-  "gallery":"com.google.android.apps.photos","গ্যালারি":"com.google.android.apps.photos","settings":"com.android.settings","সেটিংস":"com.android.settings",
-  "play store":"com.android.vending","প্লে স্টোর":"com.android.vending","clash of clans":"com.supercell.clashofclans","ক্ল্যাশ":"com.supercell.clashofclans",
-  "pubg":"com.tencent.ig","পাবজি":"com.tencent.ig","free fire":"com.dts.freefireth","ফ্রি ফায়ার":"com.dts.freefireth",
-  "imo":"com.imo.android.imoim","ইমো":"com.imo.android.imoim","chatgpt":"com.openai.chatgpt","চ্যাটজিপিটি":"com.openai.chatgpt",
-  "spotify":"com.spotify.music","স্পটিফাই":"com.spotify.music","calculator":"com.google.android.calculator","ক্যালকুলেটর":"com.google.android.calculator",
-  "clock":"com.google.android.deskclock","ঘড়ি":"com.google.android.deskclock","files":"com.google.android.apps.nbu.files","ফাইল":"com.google.android.apps.nbu.files"
-};
-async function openAppByPackage(pkg){
-  const intentUrl = "intent://#Intent;package=" + pkg + ";end";
-  const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
-  if (AL) { try { await AL.openUrl({ url: intentUrl }); return true; } catch(e){} }
-  window.location.href = intentUrl; return true;
-}
 async function tryLocalCommand(text){
   const t = text.toLowerCase();
-  if(/(খোল|খুল|open|চালু)/.test(t)){
-    for(const name in APP_PACKAGES){
-      if(t.includes(name)){
-        await openAppByPackage(APP_PACKAGES[name]);
-        showMsg("✅ " + name + " খোলা হচ্ছে", "ai");
-        speakText(name + " খুলছি");
-        return true;
-      }
-    }
-  }
   if(/(ব্যাটারি|battery)/.test(t)){
     const r = await handlePhoneActions("[ACTION:BATTERY]");
     const msg = r.extras.join("\n") || "ব্যাটারির তথ্য পাওয়া যায়নি";
@@ -726,32 +629,34 @@ async function send() {
   localStorage.setItem("chat_save", JSON.stringify(history));
   inp.value = "";
   isThinking = true;
-  statusText.innerText = "⟳ THINKING...";
   updateListenUI();
+
   const now = new Date();
   const realTime = now.toLocaleString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", hour12: true });
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
   const chatContext = history.slice(-4).map(m => (m.type==="user"?"User: ":"Andee: ") + m.text).join("\n");
   const fullText = JARVIS_RULE + ACTION_RULE + "বর্তমান তারিখ ও সময়: " + realTime + "\nস্মৃতি:\n" + memBlock + "\n\nকথোপকথন:\n" + chatContext;
+
   try {
     const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText }) });
     const raw = await res.text();
     let data;
-    try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি (কোড " + res.status + "), একটু পর চেষ্টা করুন।"); }
-    if (!res.ok) throw new Error(data.error || data.message || "Server Error " + res.status);
-    let reply = data.reply || data.response || data.text || data.answer || (data.candidates && data.candidates[0]?.content?.parts[0]?.text) || "দুঃখিত, আমি উত্তর পাইনি।";
+    try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি, একটু পর চেষ্টা করুন।"); }
+    if (!res.ok) throw new Error(data.error || "Server Error");
+    let reply = data.reply || data.response || data.text || "দুঃখিত, আমি উত্তর পাইনি।";
+
     const actionResult = await handlePhoneActions(reply);
-    let finalReply = dedupeReply(actionResult.reply);
+    let finalReply = actionResult.reply;
     if (actionResult.extras.length) finalReply = (finalReply ? finalReply + "\n\n" : "") + actionResult.extras.join("\n");
+
     showMsg(finalReply, "ai");
     history.push({ text: finalReply, type: "ai" });
     localStorage.setItem("chat_save", JSON.stringify(history));
     isThinking = false;
     if (voiceEnabled) speakText(finalReply);
-    else { statusText.innerText = "● ANDEE AI ONLINE"; updateListenUI(); onReplyFinished(); }
+    else { updateListenUI(); onReplyFinished(); }
   } catch (err) {
     isThinking = false;
-    statusText.innerText = "● ANDEE AI ONLINE";
     updateListenUI();
     showMsg("ত্রুটি: " + err.message, "ai");
   }
@@ -774,14 +679,13 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&cur
 document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
 function quick(t){ document.getElementById('inp').value = t; send(); }
 
-// ===== মাঝখানের ঝলমলে গোল পার্টিকেল স্ফিয়ার =====
+// ===== পার্টিকেল স্ফিয়ার =====
 (function(){
   const cv = document.getElementById('cloudCv'); if(!cv) return;
   const x = cv.getContext('2d');
   let W, H; const DPR = Math.min(window.devicePixelRatio || 1, 2);
   function rs(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W*DPR; cv.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0); }
   rs(); window.addEventListener('resize', rs);
-
   const stars = Array.from({length:130}, () => ({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
   const P = []; const N = 6500;
   for(let i=0;i<N;i++){
@@ -790,23 +694,20 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
   }
   const dust = Array.from({length:500}, () => ({a:Math.random()*7, d:.75+Math.random()*.5, r:Math.random(), o:Math.random()*7}));
   let amp=.10, circle=0, warm=0;
-
   function frame(ms){
     const t = ms/1000;
     const mode = isSpeaking ? 2 : (isListening || isThinking) ? 1 : (wakeMode ? 3 : 0);
     x.clearRect(0,0,W,H);
     for(const s2 of stars){
       x.globalAlpha = .18 + .5*Math.abs(Math.sin(t*.6 + s2.p));
-      x.fillStyle = '#e6f4ff';
-      x.beginPath(); x.arc(s2.x*W, s2.y*H, s2.r, 0, 7); x.fill();
+      x.fillStyle = '#e6f4ff'; x.beginPath(); x.arc(s2.x*W, s2.y*H, s2.r, 0, 7); x.fill();
     }
     x.globalAlpha = 1;
     const cx=W/2, cy=H*.5, R=Math.min(W*.42,H*.36);
     circle += ((mode>0?1:0) - circle)*.025;
     if(circle>.02){
       x.strokeStyle = 'rgba(215,240,255,'+(.55*circle)+')';
-      x.lineWidth = 1;
-      x.beginPath(); x.arc(cx,cy,R*1.45,0,7); x.stroke();
+      x.lineWidth = 1; x.beginPath(); x.arc(cx,cy,R*1.45,0,7); x.stroke();
     }
     amp += (((mode==0)?.10:(mode==1)?.30:.40) - amp)*.03;
     warm += (((mode==2)?1:(mode==1)?.45:0) - warm)*.03;
@@ -840,8 +741,7 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
       else if(q.Y>R*.42) col = 'rgba(140,240,230,'+(.18+.6*depth)+')';
       else if(q.n>1.5) col = 'rgba(255,240,220,'+(.22+.68*depth)+')';
       else col = 'rgba(225,245,255,'+(.16+.72*depth)+')';
-      x.fillStyle = col;
-      x.beginPath(); x.arc(cx+q.X, cy+q.Y, .5+1.3*depth*q.r, 0, 7); x.fill();
+      x.fillStyle = col; x.beginPath(); x.arc(cx+q.X, cy+q.Y, .5+1.3*depth*q.r, 0, 7); x.fill();
     }
     for(const d of dust){
       const a = d.a + t*.05, rr = R*d.d*(1+amp*.9*Math.sin(t+d.o));
