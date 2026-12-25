@@ -76,6 +76,10 @@ body{margin:0;padding:0;overflow:hidden;background:radial-gradient(120% 90% at 5
 .nav{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:10px;color:#b9d9f2;align-items:center}
 .nav .midA{width:52px;height:52px;margin:0 auto;border:2px solid #38bdf8;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:#7dd3fc;box-shadow:0 0 16px rgba(56,189,248,.6)}
 .nav button{background:none;border:0;color:#b9d9f2;font-size:11px}
+
+#inp{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important}
+#cloudStatus{position:static!important}
+.bar2 input{border:0!important;background:transparent!important}
 </style></head><body>
 <div class="wrap">
 <div class="hd"><div class="logoA">A</div><div><h1>ANDEE AI</h1><small>INTELLIGENT ASSISTANT</small></div><div class="sp"></div>
@@ -603,7 +607,7 @@ async function send() {
 }
 
 setInterval(()=>{const d=new Date();document.getElementById('clock').innerText=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});document.getElementById('date').innerText=d.toDateString();},1000);
-if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>document.getElementById('batt').innerText=Math.round(b.level*100)+"%"+(b.charging?" ⚡":"");up();b.onlevelchange=up;b.onchargingchange=up;});
+if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>document.getElementById('batt').innerText=Math.round(b.level*100)+"%";up();b.onlevelchange=up;b.onchargingchange=up;});
 
 
 fetch("https://api.open-meteo.com/v1/forecast?latitude=25.29&longitude=51.53&current=temperature_2m").then(r=>r.json()).then(d=>{document.getElementById('temp').innerText=Math.round(d.current.temperature_2m)+"°C";}).catch(()=>{});
