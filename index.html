@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Andee AI v2.0</title>
+<title>Max AI v2.0</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -53,10 +53,10 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="logoA">A</div>
-    <div><h1>ANDEE AI</h1><small>INTELLIGENT ASSISTANT</small></div>
+    <div class="logoA">M</div>
+    <div><h1>MAX AI</h1><small>INTELLIGENT ASSISTANT</small></div>
     <div class="sp"></div>
-    <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Andee">👂</button>
+    <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Max">👂</button>
     <button class="icobtn" onclick="toggleVoice()" title="Voice ON/OFF">🔊</button>
     <button class="icobtn" onclick="openMemory()" title="স্মৃতি">🧠</button>
   </div>
@@ -108,14 +108,14 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
   </div>
 
   <div class="bar2">
-    <input id="inp" placeholder="Ask ANDEE anything... (বাংলা/English/हिंदी)">
+    <input id="inp" placeholder="Ask MAX anything... (বাংলা/English/हिंदी)">
     <button id="send" onclick="send()">➤</button>
   </div>
 
   <div class="nav">
-    <div onclick="quick('হ্যালো Andee')">🏠<br>Home</div>
+    <div onclick="quick('হ্যালো Max')">🏠<br>Home</div>
     <div onclick="openMemory()">🧠<br>Brain</div>
-    <div class="midA" onclick="toggleMic()">A</div>
+    <div class="midA" onclick="toggleMic()">M</div>
     <div onclick="quick('এখন সময় কত?')">🕐<br>Time</div>
     <div><button id="langBtn" onclick="cycleLang()">🌐 বাংলা</button></div>
   </div>
@@ -131,7 +131,7 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
 
 <div id="memoryModal">
   <div class="mem-card">
-    <h3>🧠 Andee-র স্থায়ী স্মৃতি</h3>
+    <h3>🧠 Max-এর স্থায়ী স্মৃতি</h3>
     <p>প্রতি লাইনে একটি তথ্য লিখুন। চ্যাট মুছলেও মনে রাখবে।</p>
     <textarea id="memoryInput" placeholder="এখানে স্মৃতি লিখুন..."></textarea>
     <div class="mem-actions">
@@ -144,7 +144,7 @@ body{margin:0;padding:0;overflow:hidden;color:#dff2ff;font-family:system-ui,sans
 
 <script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
-const JARVIS_RULE = "তুমি 'Andee AI' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত।\n\n";
+const JARVIS_RULE = "তুমি 'Max' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। তোমার নাম 'Max'। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি এবং হিন্দি — তিন ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' বা 'সর' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত।\n\n";
 const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- রিমাইন্ডার: [ALARM:মিনিটসংখ্যা:বিষয়]\n- ব্যাটারি: [ACTION:BATTERY]\n- অ্যাপ ওপেন: [ACTION:OPEN:youtube] বা whatsapp / chrome / temu\n- ইউটিউবে গান/ভিডিও: [ACTION:YOUTUBE_SEARCH:গানের নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে।\n\n";
 
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
@@ -180,10 +180,10 @@ function getLangInfo(text) {
 }
 
 function updateListenUI(){
-  if(isSpeaking){ cloudStatusEl.textContent = "SPEAKING"; listenSubEl.textContent = "Andee উত্তর দিচ্ছে..."; }
+  if(isSpeaking){ cloudStatusEl.textContent = "SPEAKING"; listenSubEl.textContent = "Max উত্তর দিচ্ছে..."; }
   else if(isThinking){ cloudStatusEl.textContent = "THINKING"; listenSubEl.textContent = "একটু অপেক্ষা করুন..."; }
   else if(isListening){ cloudStatusEl.textContent = "LISTENING"; listenSubEl.textContent = "বলুন স্যার, শুনছি..."; }
-  else if(wakeMode){ cloudStatusEl.textContent = "WAKE MODE"; listenSubEl.textContent = '👂 বলুন "হেই এন্ডি"'; }
+  else if(wakeMode){ cloudStatusEl.textContent = "WAKE MODE"; listenSubEl.textContent = '👂 বলুন "হেই ম্যাক্স"'; }
   else { cloudStatusEl.textContent = "STANDBY"; listenSubEl.textContent = "মাইকে বলুন বা নিচে লিখুন"; }
 }
 
@@ -335,8 +335,8 @@ function onReplyFinished() {
   }
 }
 
-// ===== ওয়েক-ওয়ার্ড: আরও বেশি ভ্যারিয়েশন =====
-const WAKE_RE = /(হেই|হেয়|হে|হ্যা|হ্যাঁ|hey|hei|hi|হাই|ok|ওকে)\s*(এন্ডি|অ্যান্ডি|এন্ডী|এন্ডে|এন্দি|এনডি|এনডী|andee|andi|andy|endi|এন্ডি\s*এআই)|(^|[\s,.!?।])(এন্ডি|অ্যান্ডি|এনডি|andee|andy|endi)(?=[\s,.!?।]|$)/i;
+// ===== ওয়েক-ওয়ার্ড: "হেই ম্যাক্স" / "Hey Max" =====
+const WAKE_RE = /(হেই|হেয়|হে|হ্যা|হ্যাঁ|hey|hei|hi|হাই|ok|ওকে)\s*(ম্যাক্স|ম্যাকস|মেক্স|মেকস|ম্যাক্স\s*এআই|max|maks|macks|macs)|(^|[\s,.!?।])(ম্যাক্স|ম্যাকস|মেক্স|max|maks|macks)(?=[\s,.!?।]|$)/i;
 
 function playWakeBeep(){
   try{
@@ -388,7 +388,6 @@ function handleWakeTranscript(txt){
     document.getElementById("inp").value = rest;
     send();
   } else {
-    // শুধু "Hey Andee" বলা হয়েছে -> সাথে সাথে সাড়া দাও ও শোনো
     showMsg("হ্যাঁ স্যার, বলুন...", "ai");
     speakText("হ্যাঁ স্যার, বলুন");
     setTimeout(() => voiceInput(false), 900);
@@ -429,7 +428,6 @@ async function startWakeListener(){
       });
 
       wakeListening = false;
-      // ✅ partialResults না এলেও final result চেক করা
       if(res && res.matches && res.matches.length && res.matches[0]){
         if(handleWakeTranscript(res.matches[0])) return;
       }
@@ -446,7 +444,6 @@ async function startWakeListener(){
     return;
   }
 
-  // ব্রাউজার Web Speech API
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!S){ listenSubEl.textContent = "এই ব্রাউজারে মাইক নেই"; return; }
   const r = new S(); wakeRec = r;
@@ -541,7 +538,7 @@ async function voiceInput(auto = false) {
   try { r.start(); } catch(e){}
 }
 
-// অ্যাকশন ও লোকাল কমান্ড
+// ===== অ্যাকশন ও লোকাল কমান্ড =====
 async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
   if (!AL) { window.location.href = urls[0] || fallbackBrowser; return true; }
@@ -563,7 +560,7 @@ async function handlePhoneActions(rawReply) {
       if (LN && minutes > 0) {
         const perm = await LN.checkPermissions();
         if (perm.display !== "granted") await LN.requestPermissions();
-        await LN.schedule({ notifications: [{ id: Math.floor(Date.now() % 100000), title: "⏰ Andee AI রিমাইন্ডার", body: msg, schedule: { at: new Date(Date.now() + minutes * 60000), allowWhileIdle: true } }] });
+        await LN.schedule({ notifications: [{ id: Math.floor(Date.now() % 100000), title: "⏰ Max রিমাইন্ডার", body: msg, schedule: { at: new Date(Date.now() + minutes * 60000), allowWhileIdle: true } }] });
         extras.push(`⏰ ${minutes} মিনিট পর রিমাইন্ডার সেট করা হয়েছে: ${msg}`);
       }
     } catch (e) { extras.push("রিমাইন্ডার সেট করা যায়নি: " + (e.message || e)); }
@@ -634,7 +631,7 @@ async function send() {
   const now = new Date();
   const realTime = now.toLocaleString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", hour12: true });
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
-  const chatContext = history.slice(-4).map(m => (m.type==="user"?"User: ":"Andee: ") + m.text).join("\n");
+  const chatContext = history.slice(-4).map(m => (m.type==="user"?"User: ":"Max: ") + m.text).join("\n");
   const fullText = JARVIS_RULE + ACTION_RULE + "বর্তমান তারিখ ও সময়: " + realTime + "\nস্মৃতি:\n" + memBlock + "\n\nকথোপকথন:\n" + chatContext;
 
   try {
@@ -766,7 +763,7 @@ setInterval(function(){
 },1500);
 
 updateListenUI();
-showMsg("Andee AI প্রস্তুত! 👂 চেপে বলুন: \"হেই এন্ডি\"", "ai", false);
+showMsg("Max AI প্রস্তুত! 👂 চেপে বলুন: \"হেই ম্যাক্স\"", "ai", false);
 </script>
 </body>
 </html>
