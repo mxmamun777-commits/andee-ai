@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Max AI v3.0</title>
+<title>Max AI v3.1</title>
 <style>
 :root{
   --bg1:#0a2a4d;--bg2:#061a33;--bg3:#030b1c;
@@ -26,12 +26,12 @@ html,body{height:100%}
 body{margin:0;padding:0;overflow:hidden;color:var(--text);font-family:system-ui,sans-serif;
   background:radial-gradient(120% 90% at 50% 0%,var(--bg1) 0%,var(--bg2) 45%,var(--bg3) 100%)}
 .wrap{height:100dvh;display:flex;flex-direction:column;padding:10px 12px 6px;gap:8px}
-.hd{display:flex;align-items:center;gap:10px}
+.hd{display:flex;align-items:center;gap:8px}
 .logoA{width:42px;height:42px;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--accent2);box-shadow:0 0 14px rgba(56,189,248,.55)}
-.hd h1{margin:0;font-size:17px;letter-spacing:4px;font-weight:400;color:var(--text)}
+.hd h1{margin:0;font-size:16px;letter-spacing:4px;font-weight:400;color:var(--text)}
 .hd small{letter-spacing:2px;font-size:8px;color:var(--muted)}
 .hd .sp{flex:1}
-.icobtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--card-border);background:var(--panel2);font-size:18px;color:var(--accent2);cursor:pointer}
+.icobtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--card-border);background:var(--panel2);font-size:16px;color:var(--accent2);cursor:pointer}
 .icobtn.on{border-color:#22d3ee;box-shadow:0 0 18px rgba(34,211,238,.85);animation:wakePulse 1.8s infinite}
 @keyframes wakePulse{0%,100%{box-shadow:0 0 10px rgba(34,211,238,.5)}50%{box-shadow:0 0 22px rgba(34,211,238,1)}}
 .cards{display:grid;grid-template-columns:1.2fr .85fr 1.2fr;gap:8px}
@@ -60,11 +60,9 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
 .nav{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;font-size:10px;color:var(--muted);align-items:center}
 .nav .midA{width:52px;height:52px;margin:0 auto;border:2px solid var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--accent2);box-shadow:0 0 16px rgba(56,189,248,.6);cursor:pointer}
 .nav button{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer}
-
-/* মডাল */
 .modal{position:fixed;inset:0;background:var(--overlay);display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
 .modal.open{display:flex}
-.mem-card{background:var(--modal-bg);border:1px solid var(--card-border);border-radius:16px;width:100%;max-width:430px;padding:16px;color:var(--modal-text);max-height:86vh;overflow:auto}
+.mem-card{background:var(--modal-bg);border:1px solid var(--card-border);border-radius:16px;width:100%;max-width:430px;padding:16px;color:var(--modal-text);max-height:88vh;overflow:auto}
 .mem-card h3{margin:0 0 6px;color:var(--accent2)}
 .mem-card p{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .mem-card textarea{width:100%;height:70px;background:var(--ta-bg);color:var(--modal-text);border:1px solid var(--ta-border);border-radius:10px;padding:10px;font-size:13.5px;outline:none;resize:vertical}
@@ -84,6 +82,8 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
 .theme-row{display:flex;gap:8px;margin-bottom:10px}
 .theme-row button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--card-border);background:var(--panel2);color:var(--muted);font-size:12px;cursor:pointer}
 .theme-row button.active{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border-color:transparent}
+.setting-select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--ta-border);background:var(--ta-bg);color:var(--modal-text);font-size:13px;outline:none;margin-bottom:10px}
+.photo-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#7dd3fc;border:1px dashed rgba(125,211,252,.5);border-radius:999px;padding:2px 8px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -93,9 +93,12 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
     <div><h1>MAX AI</h1><small>INTELLIGENT ASSISTANT</small></div>
     <div class="sp"></div>
     <button class="icobtn" id="wakeBtn" onclick="toggleWakeMode()" title="Hey Max">👂</button>
+    <button class="icobtn" onclick="document.getElementById('photoInput').click()" title="ছবি পাঠান">📷</button>
     <button class="icobtn" onclick="toggleVoice()" title="Voice ON/OFF">🔊</button>
     <button class="icobtn" onclick="openSettings()" title="সেটিংস">⚙️</button>
   </div>
+
+  <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none" onchange="onPhotoSelected(event)">
 
   <div class="cards">
     <div class="card2">
@@ -165,7 +168,6 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
   <button id="micBtn" onclick="toggleMic()"></button>
 </div>
 
-<!-- স্মৃতি ও নোট মডাল -->
 <div id="memoryModal" class="modal">
   <div class="mem-card">
     <div class="mem-tabs">
@@ -191,7 +193,6 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
   </div>
 </div>
 
-<!-- সেটিংস মডাল -->
 <div id="settingsModal" class="modal">
   <div class="mem-card">
     <h3>⚙️ সেটিংস</h3>
@@ -201,6 +202,12 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
       <button id="th-light" onclick="setTheme('light')">☀️ লাইট</button>
       <button id="th-auto" onclick="setTheme('auto')">🕒 অটো</button>
     </div>
+    <p>মডেল (Worker আপডেটের পর কার্যকর হবে)</p>
+    <select id="modelSelect" class="setting-select" onchange="setModel(this.value)">
+      <option value="gemini-flash-latest">gemini-flash-latest (দ্রুত)</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+      <option value="gemini-2.5-pro">gemini-2.5-pro (শক্তিশালী)</option>
+    </select>
     <div class="mem-actions">
       <button style="background:#b45309" onclick="clearChat();closeSettings()">চ্যাট মুছুন</button>
       <button style="background:#dc2626" onclick="clearMemory();closeSettings()">স্মৃতি মুছুন</button>
@@ -212,11 +219,13 @@ body.light .btns4 button{background:radial-gradient(circle at 35% 30%,#e3f2ff,#f
 <script>
 const WORKER_URL = "https://andee-ai-backend.mxmamun777.workers.dev/chat";
 const JARVIS_RULE = "তুমি 'Max' — স্যারের ব্যক্তিগত ডিজিটাল AI সহকারী, ঠিক আয়রন ম্যানের J.A.R.V.I.S.-এর মতো। তোমার নাম 'Max'। ব্যক্তিত্ব: অত্যন্ত বুদ্ধিমান, শান্ত, ভদ্র, উপস্থিত-বুদ্ধিসম্পন্ন, অনুগত ও হালকা রসিকতাপূর্ণ। তুমি বাংলা, ইংরেজি, হিন্দি এবং আরবি — চার ভাষাই ভালো বোঝো ও বলতে পারো। ব্যবহারকারী যে ভাষায় লিখবে বা বলবে, সেই ভাষাতেই উত্তর দেবে। প্রতিটি উত্তরের শুরুতে জোর করে 'স্যার' লিখবে না — শুধু স্বাভাবিকভাবে কথা বলবে। তারিখ বা সময় জিজ্ঞেস করলে বর্তমান সময়টাই বলবে। কখনো একই কথা বারবার রিপিট করবে না। লিংক দিলে সম্পূর্ণ https:// লিংক দেবে। সময় বললে দিনের অংশ ঠিক করে বলবে: ভোর, সকাল, দুপুর, বিকেল, সন্ধ্যা বা রাত।\n\n";
-const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- রিমাইন্ডার: [ALARM:মিনিটসংখ্যা:বিষয়]\n- ব্যাটারি: [ACTION:BATTERY]\n- অ্যাপ ওপেন: [ACTION:OPEN:youtube] বা whatsapp / chrome / temu\n- ইউটিউবে গান/ভিডিও: [ACTION:YOUTUBE_SEARCH:গানের নাম]\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে।\n\n";
+const ACTION_RULE = "ফোন অ্যাকশন নির্দেশিকা (গোপন ট্যাগ):\n- রিমাইন্ডার: [ALARM:মিনিটসংখ্যা:বিষয়]\n- ব্যাটারি: [ACTION:BATTERY]\n- অ্যাপ ওপেন: [ACTION:OPEN:youtube] বা whatsapp / chrome / temu\n- ইউটিউবে গান/ভিডিও: [ACTION:YOUTUBE_SEARCH:গানের নাম]\n- ছবি পাঠানো হলে তা বিশ্লেষণ করবে (যদি ছবির ডেটা থাকে)\nশুধু প্রয়োজন হলেই এই ট্যাগ দেবে।\n\n";
 
 let history = JSON.parse(localStorage.getItem("chat_save") || "[]");
 let memory = JSON.parse(localStorage.getItem("andee_memory") || "[]");
 let notes = JSON.parse(localStorage.getItem("max_notes") || "[]");
+let pendingImage = null;
+let modelPref = localStorage.getItem("max_model") || "gemini-flash-latest";
 
 const chatBox = document.getElementById("chat");
 const statusText = document.getElementById("statusText");
@@ -252,7 +261,12 @@ function getLangInfo(text) {
   return { tts: "en", stt: "en-IN", prefix: "en" };
 }
 
-/* ================= থিম ================= */
+/* ========== ডিজিট কনভার্শন ========== */
+function bnToEnDigits(s){
+  return String(s).replace(/[০-৯]/g, d => "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]);
+}
+
+/* ========== থিম ========== */
 let themePref = localStorage.getItem("max_theme") || "dark";
 function applyTheme(){
   let th = themePref;
@@ -267,10 +281,15 @@ function applyTheme(){
   });
 }
 function setTheme(t){ themePref = t; localStorage.setItem("max_theme", t); applyTheme(); }
-function openSettings(){ document.getElementById("settingsModal").classList.add("open"); }
+function openSettings(){
+  document.getElementById("settingsModal").classList.add("open");
+  const sel = document.getElementById("modelSelect");
+  if(sel) sel.value = modelPref;
+}
 function closeSettings(){ document.getElementById("settingsModal").classList.remove("open"); }
+function setModel(m){ modelPref = m; localStorage.setItem("max_model", m); }
 
-/* ================= UI হেল্পার ================= */
+/* ========== UI ========== */
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function updateListenUI(){
   if(isSpeaking){ cloudStatusEl.textContent = "SPEAKING"; listenSubEl.textContent = "Max উত্তর দিচ্ছে..."; }
@@ -294,13 +313,9 @@ function showMsg(text, type, save = true) {
     localStorage.setItem("chat_save", JSON.stringify(history));
   }
 }
-function clearChat(){
-  history = [];
-  localStorage.removeItem("chat_save");
-  chatBox.innerHTML = "";
-}
+function clearChat(){ history = []; localStorage.removeItem("chat_save"); chatBox.innerHTML = ""; }
 
-/* ================= স্মৃতি ম্যানেজার ================= */
+/* ========== স্মৃতি ========== */
 function renderMemList(){
   const box = document.getElementById("memList");
   box.innerHTML = memory.length
@@ -308,11 +323,7 @@ function renderMemList(){
     : '<div class="mem-empty">কোনো স্মৃতি নেই</div>';
   document.getElementById("memCount").textContent = memory.length;
 }
-function delMemory(i){
-  memory.splice(i,1);
-  localStorage.setItem("andee_memory", JSON.stringify(memory));
-  renderMemList();
-}
+function delMemory(i){ memory.splice(i,1); localStorage.setItem("andee_memory", JSON.stringify(memory)); renderMemList(); }
 function saveMemory(){
   const lines = document.getElementById("memoryInput").value.split("\n").map(x=>x.trim()).filter(Boolean);
   lines.forEach(l=>{ if(!memory.includes(l)) memory.push(l); });
@@ -321,13 +332,7 @@ function saveMemory(){
   document.getElementById("memoryInput").value = "";
   renderMemList();
 }
-function clearMemory(){
-  if(confirm("সব স্মৃতি মুছবেন?")){
-    memory = [];
-    localStorage.removeItem("andee_memory");
-    renderMemList();
-  }
-}
+function clearMemory(){ if(confirm("সব স্মৃতি মুছবেন?")){ memory = []; localStorage.removeItem("andee_memory"); renderMemList(); } }
 function autoExtractMemory(text) {
   const pats = [/মনে\s*রাখো[:,]?\s*(.+)/i, /remember[:,]?\s*(.+)/i, /আমার\s*নাম\s*(.+)/i, /my\s*name\s*is\s*(.+)/i];
   for (const p of pats) {
@@ -343,7 +348,7 @@ function autoExtractMemory(text) {
   }
 }
 
-/* ================= নোট/কাজ ================= */
+/* ========== নোট/কাজ ========== */
 function renderNotes(){
   const box = document.getElementById("notesList");
   const pending = notes.filter(n=>!n.done).length;
@@ -352,21 +357,11 @@ function renderNotes(){
     ? notes.map((n,i)=>`<div class="mem-item ${n.done?'done':''}"><button class="chk" onclick="toggleNote(${i})">${n.done?'✅':'⬜'}</button><span class="txt">${esc(n.t)}</span><button class="del" onclick="delNote(${i})">✕</button></div>`).join("")
     : '<div class="mem-empty">কোনো কাজ নেই</div>';
 }
-function addNote(txt){
-  txt = (txt||"").trim();
-  if(!txt) return;
-  notes.push({ t: txt, done: false });
-  localStorage.setItem("max_notes", JSON.stringify(notes));
-  renderNotes();
-}
-function toggleNote(i){ notes[i].done = !notes[i].done; localStorage.setItem("max_notes", JSON.stringify(notes)); renderNotes(); }
-function delNote(i){ notes.splice(i,1); localStorage.setItem("max_notes", JSON.stringify(notes)); renderNotes(); }
+function addNote(txt){ txt=(txt||"").trim(); if(!txt) return; notes.push({t:txt,done:false}); localStorage.setItem("max_notes",JSON.stringify(notes)); renderNotes(); }
+function toggleNote(i){ notes[i].done=!notes[i].done; localStorage.setItem("max_notes",JSON.stringify(notes)); renderNotes(); }
+function delNote(i){ notes.splice(i,1); localStorage.setItem("max_notes",JSON.stringify(notes)); renderNotes(); }
 
-/* ================= মডাল ================= */
-function openMemory(tab){
-  document.getElementById("memoryModal").classList.add("open");
-  switchTab(tab || "mem");
-}
+function openMemory(tab){ document.getElementById("memoryModal").classList.add("open"); switchTab(tab||"mem"); }
 function closeMemory(){ document.getElementById("memoryModal").classList.remove("open"); }
 function switchTab(t){
   memTab = t;
@@ -377,53 +372,41 @@ function switchTab(t){
   if(t==="mem") renderMemList(); else renderNotes();
 }
 
-function toggleVoice() {
-  voiceEnabled = !voiceEnabled;
-  document.getElementById("voiceToggle").innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF";
-  if (!voiceEnabled) stopSpeaking();
-}
-function toggleHF() {
-  handsFreeEnabled = !handsFreeEnabled;
-  userStopped = !handsFreeEnabled;
-  if (!handsFreeEnabled) stopMic(false);
-}
+function toggleVoice(){ voiceEnabled = !voiceEnabled; document.getElementById("voiceToggle").innerText = voiceEnabled ? "🔊 Voice ON" : "🔇 Voice OFF"; if(!voiceEnabled) stopSpeaking(); }
+function toggleHF(){ handsFreeEnabled = !handsFreeEnabled; userStopped = !handsFreeEnabled; if(!handsFreeEnabled) stopMic(false); }
 
-/* ================= TTS ================= */
-function stopSpeaking() {
+/* ========== TTS ========== */
+function stopSpeaking(){
   speakSession++;
-  if (currentAudio) {
-    try { currentAudio.onended = null; currentAudio.onerror = null; currentAudio.pause(); currentAudio.src = ""; } catch(e){}
-    currentAudio = null;
-  }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  isSpeaking = false;
-  updateListenUI();
+  if(currentAudio){ try{ currentAudio.onended=null; currentAudio.onerror=null; currentAudio.pause(); currentAudio.src=""; }catch(e){} currentAudio=null; }
+  if("speechSynthesis" in window) window.speechSynthesis.cancel();
+  isSpeaking = false; updateListenUI();
 }
-function cleanForTTS(t) {
-  return t.replace(/[০-৯]/g,d=>"0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]).replace(/https?:\/\/\S+/g, "লিংক").replace(/[*#_`~>]/g, "").replace(/[•\-–—]/g, " ").replace(/\n+/g, "। ").replace(/\s+/g, " ").trim();
+function cleanForTTS(t){
+  return t.replace(/[০-৯]/g,d=>"0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]).replace(/https?:\/\/\S+/g,"লিংক").replace(/[*#_`~>]/g,"").replace(/[•\-–—]/g," ").replace(/\n+/g,"। ").replace(/\s+/g," ").trim();
 }
-function splitText(text, maxLen = 110) {
+function splitText(text, maxLen = 110){
   const parts = text.match(/[^.!?।؟]+[.!?।؟]*/g) || [text];
   const chunks = []; let cur = "";
-  for (let raw of parts) {
-    let s = raw.trim(); if (!s) continue;
-    if ((cur + " " + s).length > maxLen) {
-      if (cur) chunks.push(cur);
-      if (s.length > maxLen) {
+  for(const raw of parts){
+    const s = raw.trim(); if(!s) continue;
+    if((cur+" "+s).length > maxLen){
+      if(cur) chunks.push(cur);
+      if(s.length > maxLen){
         let wc = "";
-        for (let w of s.split(" ")) {
-          if ((wc + " " + w).length > maxLen) { if (wc) chunks.push(wc); wc = w; }
-          else wc = wc ? wc + " " + w : w;
+        for(const w of s.split(" ")){
+          if((wc+" "+w).length > maxLen){ if(wc) chunks.push(wc); wc = w; }
+          else wc = wc ? wc+" "+w : w;
         }
-        if (wc) chunks.push(wc); cur = "";
+        if(wc) chunks.push(wc); cur = "";
       } else cur = s;
-    } else cur = cur ? cur + " " + s : s;
+    } else cur = cur ? cur+" "+s : s;
   }
-  if (cur) chunks.push(cur);
+  if(cur) chunks.push(cur);
   return chunks;
 }
-function fallbackWebSpeech(text, onDone) {
-  if (!("speechSynthesis" in window)) { onDone(); return; }
+function fallbackWebSpeech(text, onDone){
+  if(!("speechSynthesis" in window)){ onDone(); return; }
   window.speechSynthesis.cancel();
   const info = getLangInfo(text);
   const u = new SpeechSynthesisUtterance(text);
@@ -431,320 +414,335 @@ function fallbackWebSpeech(text, onDone) {
   u.onend = onDone; u.onerror = onDone;
   window.speechSynthesis.speak(u);
 }
-function speakText(text) {
-  if (!voiceEnabled) { onReplyFinished(); return; }
+function speakText(text){
+  if(!voiceEnabled){ onReplyFinished(); return; }
   stopSpeaking();
   const session = ++speakSession;
   const clean = cleanForTTS(text);
-  if (!clean) { onReplyFinished(); return; }
+  if(!clean){ onReplyFinished(); return; }
   const info = getLangInfo(clean);
-  const chunks = splitText(clean, 110);
-  isSpeaking = true;
-  updateListenUI();
-
-  // আরবি -> সরাসরি ব্রাউজার TTS (Worker-এ আরবি সাপোর্ট নেই)
-  if (info.tts === "ar") {
-    fallbackWebSpeech(clean, () => {
-      if (session !== speakSession) return;
-      isSpeaking = false; updateListenUI(); onReplyFinished();
-    });
+  isSpeaking = true; updateListenUI();
+  if(info.tts === "ar"){
+    fallbackWebSpeech(clean, ()=>{ if(session!==speakSession) return; isSpeaking=false; updateListenUI(); onReplyFinished(); });
     return;
   }
-
+  const chunks = splitText(clean, 110);
   let idx = 0;
-  function playNext() {
-    if (session !== speakSession) return;
-    if (idx >= chunks.length) {
-      isSpeaking = false;
-      updateListenUI();
-      onReplyFinished();
-      return;
-    }
+  function playNext(){
+    if(session !== speakSession) return;
+    if(idx >= chunks.length){ isSpeaking=false; updateListenUI(); onReplyFinished(); return; }
     const chunk = chunks[idx++];
     const ttsBase = WORKER_URL.replace(/\/chat\/?$/, "/tts");
     const url = ttsBase + "?lang=" + info.tts + "&text=" + encodeURIComponent(chunk);
-    if (currentAudio) { try { currentAudio.onended = null; currentAudio.onerror = null; currentAudio.pause(); } catch(e){} }
+    if(currentAudio){ try{ currentAudio.onended=null; currentAudio.onerror=null; currentAudio.pause(); }catch(e){} }
     const audio = new Audio(url); audio.playbackRate = 1.15;
     currentAudio = audio;
     let finished = false;
-    const fail = () => {
-      if (finished || session !== speakSession) return;
-      finished = true; audio.onended = null; audio.onerror = null;
-      fallbackWebSpeech(chunks.slice(idx - 1).join(" "), () => {
-        if (session !== speakSession) return;
-        isSpeaking = false; updateListenUI(); onReplyFinished();
-      });
-    };
-    audio.onended = () => { if (finished || session !== speakSession) return; finished = true; audio.onended = null; audio.onerror = null; playNext(); };
+    const fail = ()=>{ if(finished||session!==speakSession) return; finished=true; audio.onended=null; audio.onerror=null; fallbackWebSpeech(chunks.slice(idx-1).join(" "), ()=>{ if(session!==speakSession) return; isSpeaking=false; updateListenUI(); onReplyFinished(); }); };
+    audio.onended = ()=>{ if(finished||session!==speakSession) return; finished=true; audio.onended=null; audio.onerror=null; playNext(); };
     audio.onerror = fail;
     audio.play().catch(fail);
   }
   playNext();
 }
-function onReplyFinished() {
-  isThinking = false;
-  updateListenUI();
-  if (wakeMode && !isSpeaking && !isListening) {
-    setTimeout(startWakeListener, 800);
-  } else if (handsFreeEnabled && !userStopped && !isThinking) {
-    setTimeout(() => voiceInput(true), 750);
-  }
+function onReplyFinished(){
+  isThinking = false; updateListenUI();
+  if(wakeMode && !isSpeaking && !isListening) setTimeout(startWakeListener, 800);
+  else if(handsFreeEnabled && !userStopped && !isThinking) setTimeout(()=>voiceInput(true), 750);
 }
 
-/* ================= ওয়েক-ওয়ার্ড ================= */
+/* ========== ওয়েক-ওয়ার্ড ========== */
 const WAKE_RE = /(হেই|হেয়|হে|হ্যা|হ্যাঁ|hey|hei|hi|হাই|ok|ওকে|يا|هي|هلا|أهلا|صباح)\s*(ম্যাক্স|ম্যাকস|মেক্স|مکس|ماكس|مكس|max|maks|macks|macs)|(^|[\s,.!?।،])(ম্যাক্স|ম্যাকস|মেক্স|ماكس|مكس|max|maks|macks)(?=[\s,.!?।،]|$)/i;
-
 function playWakeBeep(){
   try{
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume && ctx.resume();
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.value = 880;
+    o.type="sine"; o.frequency.value=880;
     g.gain.setValueAtTime(0.16, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.22);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.22);
   }catch(e){}
 }
 function toggleWakeMode(){
-  wakeMode = !wakeMode;
-  wakeBtn.classList.toggle("on", wakeMode);
+  wakeMode = !wakeMode; wakeBtn.classList.toggle("on", wakeMode);
   clearTimeout(wakeRestartTimer);
-  if(wakeMode){
-    if("speechSynthesis" in window) window.speechSynthesis.cancel();
-    playWakeBeep();
-    updateListenUI();
-    startWakeListener();
-  } else {
-    stopWakeListener();
-    updateListenUI();
-  }
+  if(wakeMode){ if("speechSynthesis" in window) window.speechSynthesis.cancel(); playWakeBeep(); updateListenUI(); startWakeListener(); }
+  else { stopWakeListener(); updateListenUI(); }
 }
 function stopWakeListener(){
-  wakeListening = false;
-  clearTimeout(wakeRestartTimer);
-  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
-    try{ Capacitor.Plugins.SpeechRecognition.stop(); }catch(e){}
-  }
+  wakeListening = false; clearTimeout(wakeRestartTimer);
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){ try{ Capacitor.Plugins.SpeechRecognition.stop(); }catch(e){} }
   if(wakeRec){ wakeRec._manual = true; try{ wakeRec.abort(); }catch(e){} wakeRec = null; }
 }
 function handleWakeTranscript(txt){
-  const t = (txt || "").trim();
-  if(!t) return false;
+  const t = (txt||"").trim(); if(!t) return false;
   listenSubEl.textContent = 'শুনলাম: "' + t.slice(0,26) + '"';
-  const m = t.match(WAKE_RE);
-  if(!m) return false;
-
+  const m = t.match(WAKE_RE); if(!m) return false;
   playWakeBeep();
   const rest = t.replace(WAKE_RE, "").replace(/^[,.\s!?।،]+/, "").trim();
   stopWakeListener();
-
-  if(rest.length > 2){
-    document.getElementById("inp").value = rest;
-    send();
-  } else {
-    showMsg("হ্যাঁ স্যার, বলুন...", "ai");
-    speakText("হ্যাঁ স্যার, বলুন");
-    setTimeout(() => voiceInput(false), 900);
-  }
+  if(rest.length > 2){ document.getElementById("inp").value = rest; send(); }
+  else { showMsg("হ্যাঁ স্যার, বলুন...", "ai"); speakText("হ্যাঁ স্যার, বলুন"); setTimeout(()=>voiceInput(false), 900); }
   return true;
 }
 async function startWakeListener(){
   if(!wakeMode || isSpeaking || isThinking || isListening || wakeListening) return;
-
   if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
     const SR = Capacitor.Plugins.SpeechRecognition;
     try{
       const perm = await SR.checkPermissions();
       if(perm.speechRecognition !== "granted"){
         const req = await SR.requestPermissions();
-        if(req.speechRecognition !== "granted"){
-          listenSubEl.textContent = "মাইক পারমিশন দিন!";
-          wakeMode = false; wakeBtn.classList.remove("on"); return;
-        }
+        if(req.speechRecognition !== "granted"){ listenSubEl.textContent = "মাইক পারমিশন দিন!"; wakeMode=false; wakeBtn.classList.remove("on"); return; }
       }
       wakeListening = true;
       if(SR.removeAllListeners) SR.removeAllListeners();
-      SR.addListener("partialResults", (data) => {
+      SR.addListener("partialResults", (data)=>{
         if(!wakeMode || isSpeaking || isListening) return;
         const matches = data && data.matches ? data.matches : [];
         if(matches.length && matches[0]) handleWakeTranscript(matches[0]);
       });
       const res = await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: true, popup: false });
       wakeListening = false;
-      if(res && res.matches && res.matches.length && res.matches[0]){
-        if(handleWakeTranscript(res.matches[0])) return;
-      }
-      if(wakeMode && !isSpeaking && !isThinking && !isListening){
-        wakeRestartTimer = setTimeout(startWakeListener, 500);
-      }
-    }catch(e){
-      wakeListening = false;
-      if(wakeMode && !isSpeaking && !isThinking && !isListening){
-        wakeRestartTimer = setTimeout(startWakeListener, 900);
-      }
-    }
+      if(res && res.matches && res.matches.length && res.matches[0]){ if(handleWakeTranscript(res.matches[0])) return; }
+      if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 500);
+    }catch(e){ wakeListening=false; if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 900); }
     return;
   }
-
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!S){ listenSubEl.textContent = "এই ব্রাউজারে মাইক নেই"; return; }
   const r = new S(); wakeRec = r;
-  r.lang = LANG_MODES[langIndex].code;
-  r.continuous = true;
-  r.interimResults = true;
-  r.onstart = () => { wakeListening = true; };
-  r.onresult = (e) => {
+  r.lang = LANG_MODES[langIndex].code; r.continuous = true; r.interimResults = true;
+  r.onstart = ()=>{ wakeListening = true; };
+  r.onresult = (e)=>{
     if(!wakeMode || isSpeaking || isListening) return;
-    for(let i = e.resultIndex; i < e.results.length; i++){
+    for(let i=e.resultIndex; i<e.results.length; i++){
       const txt = e.results[i][0].transcript;
-      if(handleWakeTranscript(txt)){
-        try{ r.stop(); }catch(err){}
-        break;
-      }
+      if(handleWakeTranscript(txt)){ try{ r.stop(); }catch(err){} break; }
     }
   };
-  r.onerror = () => { wakeListening = false; if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1000); };
-  r.onend = () => {
-    wakeListening = false;
-    if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 500);
-  };
+  r.onerror = ()=>{ wakeListening=false; if(wakeMode) wakeRestartTimer = setTimeout(startWakeListener, 1000); };
+  r.onend = ()=>{ wakeListening=false; if(wakeMode && !isSpeaking && !isThinking && !isListening) wakeRestartTimer = setTimeout(startWakeListener, 500); };
   try{ r.start(); }catch(e){ wakeRestartTimer = setTimeout(startWakeListener, 1000); }
 }
 
-/* ================= মাইক ================= */
-function toggleMic() {
-  if (isListening) { stopMic(true); return; }
-  if (wakeMode) { wakeMode = false; wakeBtn.classList.remove("on"); stopWakeListener(); }
-  userStopped = false; noSpeechCount = 0; voiceInput(false);
+/* ========== মাইক ========== */
+function toggleMic(){
+  if(isListening){ stopMic(true); return; }
+  if(wakeMode){ wakeMode=false; wakeBtn.classList.remove("on"); stopWakeListener(); }
+  userStopped=false; noSpeechCount=0; voiceInput(false);
 }
-function stopMic(mark) {
-  if (mark) userStopped = true;
-  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) {
-    try { Capacitor.Plugins.SpeechRecognition.stop(); } catch(e){}
-  }
-  if (currentRec) { currentRec._manual = true; try { currentRec.abort(); } catch(e){} }
-  isListening = false;
-  micBtn.classList.remove("mic-listening");
-  updateListenUI();
+function stopMic(mark){
+  if(mark) userStopped = true;
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){ try{ Capacitor.Plugins.SpeechRecognition.stop(); }catch(e){} }
+  if(currentRec){ currentRec._manual=true; try{ currentRec.abort(); }catch(e){} }
+  isListening=false; micBtn.classList.remove("mic-listening"); updateListenUI();
 }
-async function voiceInput(auto = false) {
-  if (auto && (!handsFreeEnabled || userStopped)) return;
-  if (isListening || isThinking || isSpeaking) return;
-
-  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition) {
+async function voiceInput(auto = false){
+  if(auto && (!handsFreeEnabled || userStopped)) return;
+  if(isListening || isThinking || isSpeaking) return;
+  if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
     const SR = Capacitor.Plugins.SpeechRecognition;
-    try {
-      stopSpeaking();
-      isListening = true;
-      updateListenUI();
+    try{
+      stopSpeaking(); isListening = true; updateListenUI();
       const perm = await SR.checkPermissions();
-      if (perm.speechRecognition !== "granted") {
-        const req = await SR.requestPermissions();
-        if (req.speechRecognition !== "granted") throw new Error("মাইক অনুমতি দেওয়া হয়নি");
-      }
+      if(perm.speechRecognition !== "granted"){ const req = await SR.requestPermissions(); if(req.speechRecognition !== "granted") throw new Error("মাইক অনুমতি দেওয়া হয়নি"); }
       const res = await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: false, popup: false });
-      isListening = false;
-      updateListenUI();
+      isListening = false; updateListenUI();
       const matches = res && res.matches ? res.matches : [];
-      if (matches.length > 0 && matches[0].trim()) {
-        document.getElementById("inp").value = matches[0];
-        send();
-      } else if (auto && handsFreeEnabled && !userStopped) {
-        noSpeechCount++;
-        if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200);
-      } else if (wakeMode && !isSpeaking && !isThinking) {
-        setTimeout(startWakeListener, 600);
-      }
-    } catch (e) {
-      isListening = false;
-      updateListenUI();
-      if (!auto) alert("মাইক সমস্যা: " + (e.message || e));
-      if (wakeMode) setTimeout(startWakeListener, 800);
-    }
+      if(matches.length && matches[0].trim()){ document.getElementById("inp").value = matches[0]; send(); }
+      else if(auto && handsFreeEnabled && !userStopped){ noSpeechCount++; if(noSpeechCount<4) setTimeout(()=>voiceInput(true), 1200); }
+      else if(wakeMode && !isSpeaking && !isThinking) setTimeout(startWakeListener, 600);
+    }catch(e){ isListening=false; updateListenUI(); if(!auto) alert("মাইক সমস্যা: "+(e.message||e)); if(wakeMode) setTimeout(startWakeListener, 800); }
     return;
   }
-
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!S) { if (!auto) alert("Voice Input সাপোর্ট নেই"); return; }
+  if(!S){ if(!auto) alert("Voice Input সাপোর্ট নেই"); return; }
   const r = new S(); currentRec = r;
-  r.lang = LANG_MODES[langIndex].code;
-  r.interimResults = false;
-  r.onstart = () => { isListening = true; updateListenUI(); };
-  r.onresult = (e) => { isListening = false; document.getElementById("inp").value = e.results[0][0].transcript; send(); };
-  r.onerror = () => {
-    isListening = false; updateListenUI();
-    if (auto && handsFreeEnabled && !userStopped && !r._manual) { noSpeechCount++; if (noSpeechCount < 4) setTimeout(() => voiceInput(true), 1200); }
-    else if (wakeMode) setTimeout(startWakeListener, 800);
-  };
-  r.onend = () => { isListening = false; updateListenUI(); };
-  try { r.start(); } catch(e){}
+  r.lang = LANG_MODES[langIndex].code; r.interimResults = false;
+  r.onstart = ()=>{ isListening=true; updateListenUI(); };
+  r.onresult = (e)=>{ isListening=false; document.getElementById("inp").value = e.results[0][0].transcript; send(); };
+  r.onerror = ()=>{ isListening=false; updateListenUI(); if(auto && handsFreeEnabled && !userStopped && !r._manual){ noSpeechCount++; if(noSpeechCount<4) setTimeout(()=>voiceInput(true), 1200); } else if(wakeMode) setTimeout(startWakeListener, 800); };
+  r.onend = ()=>{ isListening=false; updateListenUI(); };
+  try{ r.start(); }catch(e){}
 }
 
-/* ================= অ্যাকশন ================= */
-async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com") {
+/* ========== অ্যাকশন ========== */
+async function openFirstUrl(urls, fallbackBrowser = "https://www.google.com"){
   const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
-  if (!AL) { window.location.href = urls[0] || fallbackBrowser; return true; }
-  for (const u of urls) {
-    try { const can = await AL.canOpenUrl({ url: u }); if (can && can.value) { await AL.openUrl({ url: u }); return true; } } catch (e) {}
-  }
-  for (const u of urls) { try { await AL.openUrl({ url: u }); return true; } catch (e) {} }
-  if (fallbackBrowser) { try { await AL.openUrl({ url: fallbackBrowser }); } catch (e) { window.open(fallbackBrowser, "_blank"); } }
+  if(!AL){ window.location.href = urls[0] || fallbackBrowser; return true; }
+  for(const u of urls){ try{ const can = await AL.canOpenUrl({url:u}); if(can && can.value){ await AL.openUrl({url:u}); return true; } }catch(e){} }
+  for(const u of urls){ try{ await AL.openUrl({url:u}); return true; }catch(e){} }
+  if(fallbackBrowser){ try{ await AL.openUrl({url:fallbackBrowser}); }catch(e){ window.open(fallbackBrowser, "_blank"); } }
   return false;
 }
-async function handlePhoneActions(rawReply) {
+async function handlePhoneActions(rawReply){
   let reply = rawReply; const extras = [];
+
   const alarmMatch = reply.match(/\[ALARM:(\d+):([^\]]+)\]/i);
-  if (alarmMatch) {
-    const minutes = parseInt(alarmMatch[1], 10), msg = alarmMatch[2].trim();
-    reply = reply.replace(alarmMatch[0], "").trim();
-    try {
+  if(alarmMatch){
+    const minutes = parseInt(alarmMatch[1],10), msg = alarmMatch[2].trim();
+    reply = reply.replace(alarmMatch[0],"").trim();
+    try{
       const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
-      if (LN && minutes > 0) {
+      if(LN && minutes > 0){
         const perm = await LN.checkPermissions();
-        if (perm.display !== "granted") await LN.requestPermissions();
-        await LN.schedule({ notifications: [{ id: Math.floor(Date.now() % 100000), title: "⏰ Max রিমাইন্ডার", body: msg, schedule: { at: new Date(Date.now() + minutes * 60000), allowWhileIdle: true } }] });
+        if(perm.display !== "granted") await LN.requestPermissions();
+        await LN.schedule({ notifications:[{ id: Math.floor(Date.now()%100000), title:"⏰ Max রিমাইন্ডার", body: msg, schedule:{ at: new Date(Date.now()+minutes*60000), allowWhileIdle:true } }] });
         extras.push(`⏰ ${minutes} মিনিট পর রিমাইন্ডার সেট করা হয়েছে: ${msg}`);
       }
-    } catch (e) { extras.push("রিমাইন্ডার সেট করা যায়নি: " + (e.message || e)); }
+    }catch(e){ extras.push("রিমাইন্ডার সেট করা যায়নি: "+(e.message||e)); }
   }
-  if (reply.includes("[ACTION:BATTERY]")) {
-    reply = reply.replace("[ACTION:BATTERY]", "").trim();
-    try {
+
+  if(reply.includes("[ACTION:BATTERY]")){
+    reply = reply.replace("[ACTION:BATTERY]","").trim();
+    try{
       const Dev = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Device;
-      if (Dev) {
-        const info = await Dev.getBatteryInfo();
-        extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel || 0) * 100)}% (${info.isCharging ? "চার্জ হচ্ছে" : "চার্জ হচ্ছে না"})`);
-      }
-    } catch (e) {}
+      if(Dev){ const info = await Dev.getBatteryInfo(); extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel||0)*100)}% (${info.isCharging?"চার্জ হচ্ছে":"চার্জ হচ্ছে না"})`); }
+    }catch(e){}
   }
+
+  // 🎵 সরাসরি ইউটিউব ভিডিও প্লে (Worker আপডেটের পর কাজ করবে)
+  const ytPlay = reply.match(/\[ACTION:YOUTUBE_PLAY:([a-zA-Z0-9_-]{11})\]/i);
+  if(ytPlay){
+    const vid = ytPlay[1].trim();
+    reply = reply.replace(ytPlay[0],"").trim();
+    const ok = await openFirstUrl([`vnd.youtube://watch?v=${vid}`, `https://www.youtube.com/watch?v=${vid}`], `https://www.youtube.com/watch?v=${vid}`);
+    extras.push(ok ? `🎵 ইউটিউবে গান চালু করা হয়েছে` : `⚠️ ইউটিউব খোলা যায়নি`);
+  }
+
   const ytSearch = reply.match(/\[ACTION:YOUTUBE_SEARCH:([^\]]+)\]/i);
-  if (ytSearch) {
+  if(ytSearch){
     const query = ytSearch[1].trim();
-    reply = reply.replace(ytSearch[0], "").trim();
+    reply = reply.replace(ytSearch[0],"").trim();
     const enc = encodeURIComponent(query);
     const ok = await openFirstUrl([`vnd.youtube://results?search_query=${enc}`, `https://www.youtube.com/results?search_query=${enc}`], `https://www.youtube.com/results?search_query=${enc}`);
     extras.push(ok ? `✅ ইউটিউবে "${query}" খোঁজা হয়েছে` : `⚠️ ইউটিউব খোলা যায়নি`);
   }
+
   const openMatch = reply.match(/\[ACTION:OPEN:([^\]]+)\]/i);
-  if (openMatch) {
+  if(openMatch){
     const app = openMatch[1].trim().toLowerCase();
-    reply = reply.replace(openMatch[0], "").trim();
+    reply = reply.replace(openMatch[0],"").trim();
     let urls = [], fallback = "https://www.google.com";
-    if (app === "youtube") { urls = ["vnd.youtube://", "https://www.youtube.com"]; fallback = "https://www.youtube.com"; }
-    else if (app === "whatsapp") { urls = ["whatsapp://", "https://api.whatsapp.com/send"]; fallback = "https://api.whatsapp.com/send"; }
-    else if (app === "chrome") { urls = ["googlechrome://", "https://www.google.com"]; fallback = "https://www.google.com"; }
-    else if (app === "temu") { urls = ["temu://", "https://www.temu.com"]; fallback = "https://www.temu.com"; }
+    if(app === "youtube"){ urls = ["vnd.youtube://","https://www.youtube.com"]; fallback = "https://www.youtube.com"; }
+    else if(app === "whatsapp"){ urls = ["whatsapp://","https://api.whatsapp.com/send"]; fallback = "https://api.whatsapp.com/send"; }
+    else if(app === "chrome"){ urls = ["googlechrome://","https://www.google.com"]; fallback = "https://www.google.com"; }
+    else if(app === "temu"){ urls = ["temu://","https://www.temu.com"]; fallback = "https://www.temu.com"; }
     const ok = await openFirstUrl(urls, fallback);
     extras.push(ok ? `✅ ${app} খোলার চেষ্টা করা হয়েছে` : `⚠️ ${app} খোলা যায়নি`);
   }
+
   return { reply: reply.trim(), extras };
 }
 
-/* ================= ডেইলি ব্রিফিং ও লোকাল কমান্ড ================= */
-function hourPart(h){
-  return h<5?"রাত":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকেল":h<20?"সন্ধ্যা":"রাত";
+/* ========== ক্যালকুলেটর ========== */
+function tryCalculator(text){
+  let t = bnToEnDigits(text);
+  t = t.replace(/[×✕✖]/g,"*").replace(/[÷➗]/g,"/").replace(/[−—–]/g,"-")
+       .replace(/গুণ/g,"*").replace(/ভাগ/g,"/").replace(/যোগ/g,"+").replace(/বিয়োগ/g,"-");
+  const exprMatch = t.match(/([\d\s+\-*/().%]+)/);
+  if(!exprMatch) return null;
+  const expr = exprMatch[1].trim();
+  if(!/\d[\s]*[+\-*/%][\s]*\d/.test(expr) && !/\(/.test(expr)) return null;
+  if(!/^[\d\s+\-*/().%]+$/.test(expr)) return null;
+  try{
+    const result = Function('"use strict"; return (' + expr + ')')();
+    if(typeof result !== "number" || !isFinite(result)) return null;
+    return { expr, result };
+  }catch(e){ return null; }
 }
+
+/* ========== মুদ্রা রূপান্তর ========== */
+const CURRENCY_MAP = {
+  "ডলার":"USD","dollar":"USD","usd":"USD","دولار":"USD",
+  "রিয়াল":"QAR","রিয়াল":"QAR","riyal":"QAR","qatari riyal":"QAR","qar":"QAR","ريال":"QAR",
+  "টাকা":"BDT","taka":"BDT","bdt":"BDT",
+  "ইউরো":"EUR","euro":"EUR","eur":"EUR","يورو":"EUR",
+  "পাউন্ড":"GBP","pound":"GBP","gbp":"GBP",
+  "রুপি":"INR","rupee":"INR","inr":"INR","रुपया":"INR",
+  "দিরহাম":"AED","dirham":"AED","aed":"AED","درهم":"AED",
+  "সৌদি রিয়াল":"SAR","sar":"SAR"
+};
+async function tryCurrency(text){
+  const t = bnToEnDigits(text).toLowerCase();
+  const amtMatch = t.match(/(\d+(?:\.\d+)?)/);
+  if(!amtMatch) return null;
+  const amount = parseFloat(amtMatch[1]);
+  const found = [];
+  for(const [key, code] of Object.entries(CURRENCY_MAP)){
+    if(t.includes(key.toLowerCase()) && !found.includes(code)) found.push(code);
+  }
+  if(found.length < 2) return null;
+  const from = found[0], to = found[1];
+  if(from === to) return null;
+  try{
+    const r = await fetch(`https://open.er-api.com/v6/latest/${from}`);
+    const d = await r.json();
+    if(d.result !== "success") return null;
+    const rate = d.rates[to];
+    if(!rate) return null;
+    return `${amount} ${from} = ${(amount*rate).toFixed(2)} ${to}`;
+  }catch(e){ return null; }
+}
+
+/* ========== অনুবাদ ========== */
+const LANG_NAMES = {
+  "বাংলা":"bn","bangla":"bn","bengali":"bn",
+  "ইংরেজি":"en","english":"en",
+  "হিন্দি":"hi","hindi":"hi",
+  "আরবি":"ar","arabic":"ar","عربي":"ar","العربية":"ar",
+  "উর্দু":"ur","urdu":"ur",
+  "ফরাসি":"fr","french":"fr",
+  "স্প্যানিশ":"es","spanish":"es"
+};
+async function tryTranslation(text){
+  if(!/(অনুবাদ|translate|ترجم|বলো|বলুন|লেখো)/i.test(text)) return null;
+  const tLower = text.toLowerCase();
+  let target = null, targetName = "";
+  for(const [name, code] of Object.entries(LANG_NAMES)){
+    if(tLower.includes(name.toLowerCase())){ target = code; targetName = name; break; }
+  }
+  if(!target) return null;
+  let content = "";
+  const qm = text.match(/"([^"]+)"/) || text.match(/«([^»]+)»/);
+  if(qm){ content = qm[1].trim(); }
+  else {
+    content = text.replace(/(?:অনুবাদ\s*(?:করো|করুন|করে|দাও|দেও)?|translate|ترجم\s*(?:إلى|to)?|(?:বলো|বলুন|লেখো|বল))/gi, "")
+      .replace(new RegExp(targetName, "gi"), "")
+      .replace(/(?:কে|তে|এ|এতে|으로|로|to|إلى|في)/gi, "")
+      .replace(/["'।.,!?]/g, "").trim();
+  }
+  if(!content || content.length < 2) return null;
+  const srcInfo = getLangInfo(content);
+  const src = srcInfo.prefix === "bn" ? "bn" : srcInfo.prefix === "ar" ? "ar" : srcInfo.prefix === "hi" ? "hi" : "en";
+  if(src === target) return null;
+  try{
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(content)}&langpair=${src}|${target}`);
+    const d = await r.json();
+    if(d && d.responseData && d.responseData.translatedText){
+      return `🌐 "${content}" → "${d.responseData.translatedText}"`;
+    }
+  }catch(e){}
+  return null;
+}
+
+/* ========== ছবি (Vision প্রস্তুতি) ========== */
+function onPhotoSelected(e){
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingImage = reader.result;
+    showMsg("📸 ছবি সংযুক্ত হয়েছে — এখন প্রশ্ন লিখুন/বলুন (যেমন: \"এটা কী?\")", "ai");
+  };
+  reader.readAsDataURL(f);
+  e.target.value = "";
+}
+
+/* ========== ডেইলি ব্রিফিং ও লোকাল কমান্ড ========== */
+function hourPart(h){ return h<5?"রাত":h<12?"সকাল":h<15?"দুপুর":h<18?"বিকেল":h<20?"সন্ধ্যা":"রাত"; }
 function buildBriefing(){
   const d = new Date();
   const part = hourPart(d.getHours());
@@ -755,95 +753,103 @@ function buildBriefing(){
   const pending = notes.filter(n=>!n.done);
   let msg = `☀️ শুভ ${part} স্যার! আজ ${dateStr}, এখন ${timeStr}। Doha-র তাপমাত্রা ${tempStr}। আপনার স্মৃতিতে ${memory.length}টি তথ্য ও ${pending.length}টি বাকি কাজ আছে।`;
   if(pending.length) msg += "\n📝 আজকের কাজ: " + pending.slice(0,4).map(n=>"• "+n.t).join(" ");
-  showMsg(msg, "ai");
-  speakText(msg);
+  showMsg(msg, "ai"); speakText(msg);
 }
 
 async function tryLocalCommand(text){
   const t = text.toLowerCase();
 
-  // ডেইলি ব্রিফিং
-  if(/(গুড\s*মর্নিং|শুভ\s*সকাল|good\s*morning|briefing|ব্রিফিং|صباح\s*الخير)/i.test(text)){
-    buildBriefing(); return true;
-  }
-  // নোট যোগ করা (ভয়েস/টেক্সট)
+  if(/(গুড\s*মর্নিং|শুভ\s*সকাল|good\s*morning|briefing|ব্রিফিং|صباح\s*الخير)/i.test(text)){ buildBriefing(); return true; }
+
   const noteM = text.match(/(?:নোট\s*(?:করো|লেখো|যোগ\s*করো)|add\s*note|اضف\s*ملاحظة)[:：]?\s*(.+)/i);
-  if(noteM && noteM[1].trim()){
-    addNote(noteM[1]);
-    const msg = "📝 কাজ যোগ করা হয়েছে: " + noteM[1].trim();
-    showMsg(msg, "ai"); speakText(msg); return true;
-  }
-  // ব্যাটারি
+  if(noteM && noteM[1].trim()){ addNote(noteM[1]); const msg = "📝 কাজ যোগ করা হয়েছে: " + noteM[1].trim(); showMsg(msg,"ai"); speakText(msg); return true; }
+
   if(/(ব্যাটারি|battery)/.test(t)){
     const r = await handlePhoneActions("[ACTION:BATTERY]");
     const msg = r.extras.join("\n") || "ব্যাটারির তথ্য পাওয়া যায়নি";
-    showMsg(msg, "ai"); speakText(msg); return true;
+    showMsg(msg,"ai"); speakText(msg); return true;
   }
-  // সময়
   if(/(কয়টা বাজে|সময় কত|time)/.test(t)){
     const now = new Date(); const h = now.getHours(), m = now.getMinutes();
     const h12 = h%12===0?12:h%12;
     const msg = "এখন " + hourPart(h) + " " + h12 + "টা " + m + " মিনিট বাজে।";
-    showMsg(msg, "ai"); speakText(msg); return true;
+    showMsg(msg,"ai"); speakText(msg); return true;
   }
-  // কাজের তালিকা
   if(/(কি কি কাজ|কাজের তালিকা|my tasks|tasks)/i.test(t)){
     const pending = notes.filter(n=>!n.done);
     const msg = pending.length ? "📝 বাকি কাজ:\n" + pending.map((n,i)=>`${i+1}. ${n.t}`).join("\n") : "স্যার, কোনো বাকি কাজ নেই। 🎉";
-    showMsg(msg, "ai"); speakText(msg); return true;
+    showMsg(msg,"ai"); speakText(msg); return true;
   }
+
+  // মুদ্রা (আগে চেক, কারণ এতে সংখ্যা থাকে)
+  const cur = await tryCurrency(text);
+  if(cur){ showMsg("💱 " + cur, "ai"); speakText(cur); return true; }
+
+  // অনুবাদ
+  const tr = await tryTranslation(text);
+  if(tr){ showMsg(tr, "ai"); speakText(tr); return true; }
+
+  // ক্যালকুলেটর
+  const calc = tryCalculator(text);
+  if(calc){ const msg = `🧮 ${calc.expr} = ${calc.result}`; showMsg(msg,"ai"); speakText(`${calc.expr} সমান ${calc.result}`); return true; }
+
   return false;
 }
 
-/* ================= Send ================= */
-async function send() {
+/* ========== Send ========== */
+async function send(){
   const inp = document.getElementById("inp");
   const text = inp.value.trim();
-  if (!text) return;
+  if(!text && !pendingImage) return;
   stopMic(false);
+  const usedImage = pendingImage;
+  pendingImage = null;
+
   if (await tryLocalCommand(text)) { inp.value = ""; return; }
+
   autoExtractMemory(text);
-  showMsg(text, "user");
+  showMsg((usedImage ? "📸 " : "") + text, "user");
   history.push({ text, type: "user" });
   localStorage.setItem("chat_save", JSON.stringify(history));
   inp.value = "";
-  isThinking = true;
-  updateListenUI();
+  isThinking = true; updateListenUI();
 
   const now = new Date();
-  const realTime = now.toLocaleString("bn-BD", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "numeric", hour12: true });
+  const realTime = now.toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"numeric",minute:"numeric",hour12:true});
   const memBlock = memory.length ? memory.map((m,i)=>`${i+1}. ${m}`).join("\n") : "নেই";
   const pendingTasks = notes.filter(n=>!n.done).map(n=>n.t).slice(0,5);
   const taskBlock = pendingTasks.length ? pendingTasks.join("; ") : "নেই";
   const chatContext = history.slice(-4).map(m => (m.type==="user"?"User: ":"Max: ") + m.text).join("\n");
   const fullText = JARVIS_RULE + ACTION_RULE + "বর্তমান তারিখ ও সময়: " + realTime + "\nস্মৃতি:\n" + memBlock + "\nবাকি কাজ:\n" + taskBlock + "\n\nকথোপকথন:\n" + chatContext;
 
-  try {
-    const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: fullText, prompt: fullText, text: fullText }) });
+  const payload = { message: fullText, prompt: fullText, text: fullText, model: modelPref };
+  if (usedImage) payload.image = usedImage;
+
+  try{
+    const res = await fetch(WORKER_URL,{ method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload) });
     const raw = await res.text();
     let data;
-    try { data = JSON.parse(raw); } catch(e) { throw new Error("সার্ভারে চাপ বেশি, একটু পর চেষ্টা করুন।"); }
-    if (!res.ok) throw new Error(data.error || "Server Error");
+    try{ data = JSON.parse(raw); }catch(e){ throw new Error("সার্ভারে চাপ বেশি, একটু পর চেষ্টা করুন।"); }
+    if(!res.ok) throw new Error(data.error || "Server Error");
     let reply = data.reply || data.response || data.text || "দুঃখিত, আমি উত্তর পাইনি।";
 
     const actionResult = await handlePhoneActions(reply);
     let finalReply = actionResult.reply;
-    if (actionResult.extras.length) finalReply = (finalReply ? finalReply + "\n\n" : "") + actionResult.extras.join("\n");
+    if(actionResult.extras.length) finalReply = (finalReply ? finalReply + "\n\n" : "") + actionResult.extras.join("\n");
 
-    showMsg(finalReply, "ai");
-    history.push({ text: finalReply, type: "ai" });
+    showMsg(finalReply,"ai");
+    history.push({ text: finalReply, type:"ai" });
     localStorage.setItem("chat_save", JSON.stringify(history));
     isThinking = false;
-    if (voiceEnabled) speakText(finalReply);
+    if(voiceEnabled) speakText(finalReply);
     else { updateListenUI(); onReplyFinished(); }
-  } catch (err) {
-    isThinking = false;
-    updateListenUI();
+  }catch(err){
+    isThinking = false; updateListenUI();
     showMsg("ত্রুটি: " + err.message, "ai");
   }
 }
 
-/* ================= ঘড়ি, ব্যাটারি, আবহাওয়া ================= */
+/* ========== ঘড়ি, ব্যাটারি, আবহাওয়া ========== */
 setInterval(()=>{
   const d = new Date();
   document.getElementById('clock').innerText = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
@@ -886,40 +892,32 @@ async function loadWeather(){
     }
   }catch(e){}
 }
-loadWeather();
-setInterval(loadWeather, 600000);
+loadWeather(); setInterval(loadWeather, 600000);
 
-document.getElementById("inp").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
-document.getElementById("noteInput").addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    addNote(e.target.value);
-    e.target.value = "";
-  }
-});
+document.getElementById("inp").addEventListener("keydown", e => { if(e.key === "Enter") send(); });
+document.getElementById("noteInput").addEventListener("keydown", e => { if(e.key === "Enter"){ addNote(e.target.value); e.target.value = ""; } });
 function quick(t){ document.getElementById('inp').value = t; send(); }
 
-/* ================= পার্টিকেল স্ফিয়ার (থিম-সচেতন) ================= */
+/* ========== পার্টিকেল স্ফিয়ার ========== */
 (function(){
   const cv = document.getElementById('cloudCv'); if(!cv) return;
   const x = cv.getContext('2d');
   let W, H; const DPR = Math.min(window.devicePixelRatio || 1, 2);
   function rs(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W*DPR; cv.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0); }
   rs(); window.addEventListener('resize', rs);
-  const stars = Array.from({length:130}, () => ({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
+  const stars = Array.from({length:130}, ()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
   const P = []; const N = 6500;
   for(let i=0;i<N;i++){
     const u=Math.random()*2-1, th=Math.random()*Math.PI*2, ss=Math.sqrt(1-u*u), rad=Math.pow(Math.random(),.35);
     P.push({x:ss*Math.cos(th)*rad, y:u*rad, z:ss*Math.sin(th)*rad, r:Math.random(), o:Math.random()*7});
   }
-  const dust = Array.from({length:500}, () => ({a:Math.random()*7, d:.75+Math.random()*.5, r:Math.random(), o:Math.random()*7}));
+  const dust = Array.from({length:500}, ()=>({a:Math.random()*7, d:.75+Math.random()*.5, r:Math.random(), o:Math.random()*7}));
   let amp=.10, circle=0, warm=0;
-
   function frame(ms){
     const t = ms/1000;
     const lt = document.body.classList.contains('light');
     const mode = isSpeaking ? 2 : (isListening || isThinking) ? 1 : (wakeMode ? 3 : 0);
     x.clearRect(0,0,W,H);
-
     for(const s2 of stars){
       x.globalAlpha = .18 + .5*Math.abs(Math.sin(t*.6 + s2.p));
       x.fillStyle = lt ? '#0369a1' : '#e6f4ff';
@@ -985,13 +983,9 @@ setInterval(function(){
   }
 },1500);
 
-/* ================= ইনিশিয়ালাইজ ================= */
-applyTheme();
-setInterval(applyTheme, 60000);
-renderMemList();
-renderNotes();
-updateListenUI();
-showMsg("Max AI প্রস্তুত! 👂 চাপুন আর বলুন: \"হেই ম্যাক্স\" / \"Hey Max\"। ☀️ Briefing-এর জন্য বলুন \"গুড মর্নিং\"।", "ai", false);
+applyTheme(); setInterval(applyTheme, 60000);
+renderMemList(); renderNotes(); updateListenUI();
+showMsg("Max AI প্রস্তুত! 👂 চাপুন আর বলুন: \"হেই ম্যাক্স\"। 🧮 \"১২৫ × ৪৫ কত?\", 💱 \"১০০ ডলার কত রিয়াল?\", 🌐 \"Good morning আরবিতে অনুবাদ করো\" — সবই কাজ করবে।", "ai", false);
 </script>
 </body>
 </html>
