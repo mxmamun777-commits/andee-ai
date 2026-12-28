@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Max AI v3.1</title>
+<title>Max AI v3.2</title>
 <style>
 :root{
   --bg1:#0a2a4d;--bg2:#061a33;--bg3:#030b1c;
@@ -238,6 +238,7 @@ let voiceEnabled = true, handsFreeEnabled = true;
 let isListening = false, isSpeaking = false, isThinking = false, userStopped = false, noSpeechCount = 0;
 let currentRec = null, currentAudio = null, speakSession = 0;
 let wakeMode = false, wakeListening = false, wakeRestartTimer = null, wakeRec = null;
+let swabbleListenerAdded = false;
 let memTab = "mem";
 
 const LANG_MODES = [
@@ -259,7 +260,6 @@ function getLangInfo(text) {
   if (/[\u0900-\u097F]/.test(text)) return { tts: "hi", stt: "hi-IN", prefix: "hi" };
   return { tts: "en", stt: "en-IN", prefix: "en" };
 }
-
 function bnToEnDigits(s){
   return String(s).replace(/[০-৯]/g, d => "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]);
 }
@@ -449,7 +449,7 @@ function onReplyFinished(){
   else if(handsFreeEnabled && !userStopped && !isThinking) setTimeout(()=>voiceInput(true), 750);
 }
 
-/* ========== ওয়েক-ওয়ার্ড (ফিক্সসহ) ========== */
+/* ========== ওয়েক-ওয়ার্ড (ব্যাকগ্রাউন্ড সাপোর্টসহ) ========== */
 const WAKE_RE = /(হেই|হেয়|হে|হ্যা|হ্যাঁ|hey|hei|hi|হাই|ok|ওকে|يا|هي|هلا|أهلا|صباح)\s*(ম্যাক্স|ম্যাকস|মেক্স|مکس|ماكس|مكس|max|maks|macks|macs)|(^|[\s,.!?।،])(ম্যাক্স|ম্যাকস|মেক্স|ماكس|مكس|max|maks|macks)(?=[\s,.!?।،]|$)/i;
 
 function playWakeBeep(){
@@ -464,22 +464,54 @@ function playWakeBeep(){
   }catch(e){}
 }
 
+async function startForegroundService(){
+  try{
+    const FG = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.ForegroundService;
+    if(!FG) return;
+    if(FG.checkPermissions){
+      try{ await FG.requestPermissions(); }catch(e){}
+    }
+    await FG.startForegroundService({
+      id: 1001,
+      title: "Max AI শুনছে",
+      body: 'বলুন "হেই ম্যাক্স"...',
+      smallIcon: "ic_stat_icon_config_sample",
+      silent: false
+    });
+  }catch(e){ console.log("FG service error:", e); }
+}
+async function stopForegroundService(){
+  try{
+    const FG = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.ForegroundService;
+    if(FG) await FG.stopForegroundService();
+  }catch(e){}
+}
+
 function toggleWakeMode(){
-  wakeMode = !wakeMode; wakeBtn.classList.toggle("on", wakeMode);
+  wakeMode = !wakeMode;
+  wakeBtn.classList.toggle("on", wakeMode);
   clearTimeout(wakeRestartTimer);
+
   if(wakeMode){
     if("speechSynthesis" in window) window.speechSynthesis.cancel();
     playWakeBeep();
     updateListenUI();
+    startForegroundService();
     startWakeListener();
   } else {
+    stopForegroundService();
     stopWakeListener();
     updateListenUI();
   }
 }
 
 function stopWakeListener(){
-  wakeListening = false; clearTimeout(wakeRestartTimer);
+  wakeListening = false;
+  clearTimeout(wakeRestartTimer);
+
+  const Swabble = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Swabble;
+  if(Swabble){ try{ Swabble.stop({}); }catch(e){} }
+
   if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
     try{ Capacitor.Plugins.SpeechRecognition.stop(); }catch(e){}
   }
@@ -488,11 +520,10 @@ function stopWakeListener(){
 
 function handleWakeTranscript(txt){
   const t = (txt||"").trim(); if(!t) return false;
-  listenSubEl.textContent = 'শুনলাম: "' + t.slice(0,26) + '"';
+  listenSubEl.textContent = 'শুনলাম: "' + t.slice(0,28) + '"';
   const m = t.match(WAKE_RE); if(!m) return false;
   playWakeBeep();
   const rest = t.replace(WAKE_RE, "").replace(/^[,.\s!?।،]+/, "").trim();
-  stopWakeListener();
   if(rest.length > 2){
     document.getElementById("inp").value = rest;
     send();
@@ -507,6 +538,50 @@ function handleWakeTranscript(txt){
 async function startWakeListener(){
   if(!wakeMode || isSpeaking || isThinking || isListening || wakeListening) return;
 
+  // ১) Swabble (ব্যাকগ্রাউন্ড ওয়েক-ওয়ার্ড প্লাগইন)
+  const Swabble = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Swabble;
+  if(Swabble){
+    try{
+      if(Swabble.requestPermissions){
+        try{ await Swabble.requestPermissions(); }catch(e){}
+      }
+      if(!swabbleListenerAdded && Swabble.addListener){
+        const onWake = (ev) => {
+          if(!wakeMode || isSpeaking || isListening) return;
+          const cmd = (ev && (ev.command || ev.text || ev.value)) || "";
+          listenSubEl.textContent = 'শুনলাম: "' + (cmd || "হেই ম্যাক্স") + '"';
+          playWakeBeep();
+          if(cmd && cmd.trim().length > 2){
+            document.getElementById("inp").value = cmd.trim();
+            send();
+          } else {
+            showMsg("হ্যাঁ স্যার, বলুন...", "ai");
+            speakText("হ্যাঁ স্যার, বলুন");
+            setTimeout(()=>voiceInput(false), 900);
+          }
+        };
+        try{ Swabble.addListener("wakeWord", onWake); }catch(e){}
+        try{ Swabble.addListener("wake", onWake); }catch(e){}
+        try{ Swabble.addListener("speech", onWake); }catch(e){}
+        swabbleListenerAdded = true;
+      }
+      if(Swabble.start){
+        await Swabble.start({
+          config: {
+            triggers: ["hey max", "হেই ম্যাক্স", "ম্যাক্স", "max", "يا ماكس", "ماكس"],
+            minCommandLength: 2,
+            locale: "bn-BD"
+          }
+        });
+      }
+      wakeListening = true;
+      return;
+    }catch(e){
+      console.log("Swabble start error:", e);
+    }
+  }
+
+  // ২) ফলব্যাক: Capacitor SpeechRecognition
   if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
     const SR = Capacitor.Plugins.SpeechRecognition;
     try{
@@ -518,23 +593,17 @@ async function startWakeListener(){
           wakeMode = false; wakeBtn.classList.remove("on"); return;
         }
       }
-
       wakeListening = true;
-
-      // partialResults: false => utterance শেষ হলে পুরো লেখা res.matches-এ আসবে
       const res = await SR.start({
         language: LANG_MODES[langIndex].code,
         maxResults: 1,
         partialResults: false,
         popup: false
       });
-
       wakeListening = false;
-
       if(res && res.matches && res.matches.length && res.matches[0]){
         if(handleWakeTranscript(res.matches[0])) return;
       }
-
       if(wakeMode && !isSpeaking && !isThinking && !isListening){
         wakeRestartTimer = setTimeout(startWakeListener, 1500);
       }
@@ -547,7 +616,7 @@ async function startWakeListener(){
     return;
   }
 
-  // ব্রাউজার Web Speech API
+  // ৩) ব্রাউজার Web Speech API
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!S){ listenSubEl.textContent = "এই ব্রাউজারে মাইক নেই"; return; }
   const r = new S(); wakeRec = r;
@@ -570,7 +639,7 @@ async function startWakeListener(){
 /* ========== মাইক ========== */
 function toggleMic(){
   if(isListening){ stopMic(true); return; }
-  if(wakeMode){ wakeMode=false; wakeBtn.classList.remove("on"); stopWakeListener(); }
+  if(wakeMode){ wakeMode=false; wakeBtn.classList.remove("on"); stopWakeListener(); stopForegroundService(); }
   userStopped=false; noSpeechCount=0; voiceInput(false);
 }
 function stopMic(mark){
@@ -582,21 +651,36 @@ function stopMic(mark){
 async function voiceInput(auto = false){
   if(auto && (!handsFreeEnabled || userStopped)) return;
   if(isListening || isThinking || isSpeaking) return;
+
   if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
     const SR = Capacitor.Plugins.SpeechRecognition;
     try{
       stopSpeaking(); isListening = true; updateListenUI();
       const perm = await SR.checkPermissions();
-      if(perm.speechRecognition !== "granted"){ const req = await SR.requestPermissions(); if(req.speechRecognition !== "granted") throw new Error("মাইক অনুমতি দেওয়া হয়নি"); }
+      if(perm.speechRecognition !== "granted"){
+        const req = await SR.requestPermissions();
+        if(req.speechRecognition !== "granted") throw new Error("মাইক অনুমতি দেওয়া হয়নি");
+      }
       const res = await SR.start({ language: LANG_MODES[langIndex].code, maxResults: 1, partialResults: false, popup: false });
       isListening = false; updateListenUI();
       const matches = res && res.matches ? res.matches : [];
-      if(matches.length && matches[0].trim()){ document.getElementById("inp").value = matches[0]; send(); }
-      else if(auto && handsFreeEnabled && !userStopped){ noSpeechCount++; if(noSpeechCount<4) setTimeout(()=>voiceInput(true), 1200); }
-      else if(wakeMode && !isSpeaking && !isThinking) setTimeout(startWakeListener, 600);
-    }catch(e){ isListening=false; updateListenUI(); if(!auto) alert("মাইক সমস্যা: "+(e.message||e)); if(wakeMode) setTimeout(startWakeListener, 800); }
+      if(matches.length && matches[0].trim()){
+        document.getElementById("inp").value = matches[0];
+        send();
+      } else if(auto && handsFreeEnabled && !userStopped){
+        noSpeechCount++;
+        if(noSpeechCount<4) setTimeout(()=>voiceInput(true), 1200);
+      } else if(wakeMode && !isSpeaking && !isThinking){
+        setTimeout(startWakeListener, 600);
+      }
+    }catch(e){
+      isListening=false; updateListenUI();
+      if(!auto) alert("মাইক সমস্যা: "+(e.message||e));
+      if(wakeMode) setTimeout(startWakeListener, 800);
+    }
     return;
   }
+
   const S = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!S){ if(!auto) alert("Voice Input সাপোর্ট নেই"); return; }
   const r = new S(); currentRec = r;
@@ -639,7 +723,10 @@ async function handlePhoneActions(rawReply){
     reply = reply.replace("[ACTION:BATTERY]","").trim();
     try{
       const Dev = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Device;
-      if(Dev){ const info = await Dev.getBatteryInfo(); extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel||0)*100)}% (${info.isCharging?"চার্জ হচ্ছে":"চার্জ হচ্ছে না"})`); }
+      if(Dev){
+        const info = await Dev.getBatteryInfo();
+        extras.push(`🔋 ব্যাটারি: ${Math.round((info.batteryLevel||0)*100)}% (${info.isCharging?"চার্জ হচ্ছে":"চার্জ হচ্ছে না"})`);
+      }
     }catch(e){}
   }
 
@@ -798,22 +885,30 @@ function buildBriefing(){
 async function tryLocalCommand(text){
   const t = text.toLowerCase();
 
-  if(/(গুড\s*মর্নিং|শুভ\s*সকাল|good\s*morning|briefing|ব্রিফিং|صباح\s*الخير)/i.test(text)){ buildBriefing(); return true; }
+  if(/(গুড\s*মর্নিং|শুভ\s*সকাল|good\s*morning|briefing|ব্রিফিং|صباح\s*الخير)/i.test(text)){
+    buildBriefing(); return true;
+  }
 
   const noteM = text.match(/(?:নোট\s*(?:করো|লেখো|যোগ\s*করো)|add\s*note|اضف\s*ملاحظة)[:：]?\s*(.+)/i);
-  if(noteM && noteM[1].trim()){ addNote(noteM[1]); const msg = "📝 কাজ যোগ করা হয়েছে: " + noteM[1].trim(); showMsg(msg,"ai"); speakText(msg); return true; }
+  if(noteM && noteM[1].trim()){
+    addNote(noteM[1]);
+    const msg = "📝 কাজ যোগ করা হয়েছে: " + noteM[1].trim();
+    showMsg(msg,"ai"); speakText(msg); return true;
+  }
 
   if(/(ব্যাটারি|battery)/.test(t)){
     const r = await handlePhoneActions("[ACTION:BATTERY]");
     const msg = r.extras.join("\n") || "ব্যাটারির তথ্য পাওয়া যায়নি";
     showMsg(msg,"ai"); speakText(msg); return true;
   }
+
   if(/(কয়টা বাজে|সময় কত|time)/.test(t)){
     const now = new Date(); const h = now.getHours(), m = now.getMinutes();
     const h12 = h%12===0?12:h%12;
     const msg = "এখন " + hourPart(h) + " " + h12 + "টা " + m + " মিনিট বাজে।";
     showMsg(msg,"ai"); speakText(msg); return true;
   }
+
   if(/(কি কি কাজ|কাজের তালিকা|my tasks|tasks)/i.test(t)){
     const pending = notes.filter(n=>!n.done);
     const msg = pending.length ? "📝 বাকি কাজ:\n" + pending.map((n,i)=>`${i+1}. ${n.t}`).join("\n") : "স্যার, কোনো বাকি কাজ নেই। 🎉";
@@ -827,7 +922,10 @@ async function tryLocalCommand(text){
   if(tr){ showMsg(tr, "ai"); speakText(tr); return true; }
 
   const calc = tryCalculator(text);
-  if(calc){ const msg = `🧮 ${calc.expr} = ${calc.result}`; showMsg(msg,"ai"); speakText(`${calc.expr} সমান ${calc.result}`); return true; }
+  if(calc){
+    const msg = `🧮 ${calc.expr} = ${calc.result}`;
+    showMsg(msg,"ai"); speakText(`${calc.expr} সমান ${calc.result}`); return true;
+  }
 
   return false;
 }
@@ -865,7 +963,12 @@ async function send(){
   const timer = setTimeout(() => ctrl.abort(), 28000);
 
   try{
-    const res = await fetch(WORKER_URL,{ method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(payload), signal: ctrl.signal });
+    const res = await fetch(WORKER_URL,{
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    });
     clearTimeout(timer);
     const raw = await res.text();
     let data;
@@ -899,12 +1002,14 @@ setInterval(()=>{
   document.getElementById('clock').innerText = d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   document.getElementById('date').innerText = d.toDateString();
 },1000);
+
 if(navigator.getBattery){
   navigator.getBattery().then(b=>{
     const up = ()=>document.getElementById('batt').innerText = Math.round(b.level*100)+"%";
     up(); b.onlevelchange = up; b.onchargingchange = up;
   });
 }
+
 function wxDesc(code){
   if(code === 0) return "Clear";
   if(code >= 1 && code <= 3) return "Partly Cloudy";
@@ -949,6 +1054,7 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
   let W, H; const DPR = Math.min(window.devicePixelRatio || 1, 2);
   function rs(){ W = cv.clientWidth; H = cv.clientHeight; cv.width = W*DPR; cv.height = H*DPR; x.setTransform(DPR,0,0,DPR,0,0); }
   rs(); window.addEventListener('resize', rs);
+
   const stars = Array.from({length:130}, ()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.1+.2,p:Math.random()*7}));
   const P = []; const N = 6500;
   for(let i=0;i<N;i++){
@@ -957,26 +1063,31 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
   }
   const dust = Array.from({length:500}, ()=>({a:Math.random()*7, d:.75+Math.random()*.5, r:Math.random(), o:Math.random()*7}));
   let amp=.10, circle=0, warm=0;
+
   function frame(ms){
     const t = ms/1000;
     const lt = document.body.classList.contains('light');
     const mode = isSpeaking ? 2 : (isListening || isThinking) ? 1 : (wakeMode ? 3 : 0);
     x.clearRect(0,0,W,H);
+
     for(const s2 of stars){
       x.globalAlpha = .18 + .5*Math.abs(Math.sin(t*.6 + s2.p));
       x.fillStyle = lt ? '#0369a1' : '#e6f4ff';
       x.beginPath(); x.arc(s2.x*W, s2.y*H, s2.r, 0, 7); x.fill();
     }
     x.globalAlpha = 1;
+
     const cx=W/2, cy=H*.5, R=Math.min(W*.42,H*.36);
     circle += ((mode>0?1:0) - circle)*.025;
     if(circle>.02){
       x.strokeStyle = lt ? 'rgba(2,132,199,'+(.5*circle)+')' : 'rgba(215,240,255,'+(.55*circle)+')';
       x.lineWidth = 1; x.beginPath(); x.arc(cx,cy,R*1.45,0,7); x.stroke();
     }
+
     amp += (((mode==0)?.10:(mode==1)?.30:.40) - amp)*.03;
     warm += (((mode==2)?1:(mode==1)?.45:0) - warm)*.03;
     const breathe = 1 + .03*Math.sin(t*1.1) + (mode==2?.05*Math.sin(t*8):0);
+
     x.globalCompositeOperation = 'lighter';
     for(let i=0;i<26;i++){
       const a = i*2.399 + t*.12, rr = R*.42*Math.sqrt(i/26);
@@ -991,6 +1102,7 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
       x.fillStyle=g; x.beginPath(); x.arc(px,py,pr,0,7); x.fill();
     }
     x.globalCompositeOperation = 'source-over';
+
     const rot = t*.10, cr = Math.cos(rot), sr = Math.sin(rot), pts = [];
     for(const p of P){
       const n = Math.sin(p.x*2.4+t*.8)+Math.sin(p.y*3.1-t*1.05)+Math.sin(p.z*2.0+t*.65)+Math.sin((p.x-p.y)*4.2-t*1.4);
@@ -1008,6 +1120,7 @@ function quick(t){ document.getElementById('inp').value = t; send(); }
       else col = lt ? 'rgba(3,105,161,'+(.2+.6*depth)+')' : 'rgba(225,245,255,'+(.16+.72*depth)+')';
       x.fillStyle = col; x.beginPath(); x.arc(cx+q.X, cy+q.Y, .5+1.3*depth*q.r, 0, 7); x.fill();
     }
+
     for(const d of dust){
       const a = d.a + t*.05, rr = R*d.d*(1+amp*.9*Math.sin(t+d.o));
       x.fillStyle = lt ? 'rgba(2,132,199,'+(.08+.3*circle*d.r)+')' : 'rgba(230,248,255,'+(.10+.35*circle*d.r)+')';
@@ -1029,7 +1142,7 @@ setInterval(function(){
 
 applyTheme(); setInterval(applyTheme, 60000);
 renderMemList(); renderNotes(); updateListenUI();
-showMsg("Max AI প্রস্তুত! 👂 চাপুন আর বলুন: \"হেই ম্যাক্স\"।", "ai", false);
+showMsg("Max AI প্রস্তুত! 👂 চাপুন আর বলুন: \"হেই ম্যাক্স\" — অ্যাপ বন্ধ থাকলেও শুনবে।", "ai", false);
 </script>
 </body>
 </html>
